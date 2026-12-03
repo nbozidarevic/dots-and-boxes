@@ -10,7 +10,7 @@ interface GameScreenProps {
 }
 
 export function GameScreen({ config, onExit }: GameScreenProps) {
-  const [aiDelayMs, setAiDelayMs] = useState(0)
+  const [aiDelayMs, setAiDelayMs] = useState(250)
   const { state, over, humanTurn, thinking, humanMove, restart } = useGame(config, aiDelayMs)
   const bothHuman = config.playerA.kind === 'human' && config.playerB.kind === 'human'
   const hasAi = !bothHuman

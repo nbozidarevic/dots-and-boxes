@@ -113,20 +113,22 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
             />
           </label>
         </div>
-        <SlotPicker
-          label="Player 1"
-          slot={slotA}
-          testId="setup-player-a"
-          onChange={setSlotA}
-          onInfo={setInfoPlayerId}
-        />
-        <SlotPicker
-          label="Player 2"
-          slot={slotB}
-          testId="setup-player-b"
-          onChange={setSlotB}
-          onInfo={setInfoPlayerId}
-        />
+        <div className="slots">
+          <SlotPicker
+            label="Player 1"
+            slot={slotA}
+            testId="setup-player-a"
+            onChange={setSlotA}
+            onInfo={setInfoPlayerId}
+          />
+          <SlotPicker
+            label="Player 2"
+            slot={slotB}
+            testId="setup-player-b"
+            onChange={setSlotB}
+            onInfo={setInfoPlayerId}
+          />
+        </div>
         <div className="controls">
           <button
             type="button"

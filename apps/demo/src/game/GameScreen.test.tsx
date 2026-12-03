@@ -73,7 +73,8 @@ test('the AI replies after the slider delay', () => {
 
 test('the AI replies immediately at zero delay', () => {
   const { container } = render(<GameScreen config={humanVsRandom} onExit={() => {}} />)
-  expect(screen.getByTestId('ai-delay')).toHaveValue('0')
+  expect(screen.getByTestId('ai-delay')).toHaveValue('250')
+  fireEvent.change(screen.getByTestId('ai-delay'), { target: { value: '0' } })
   clickLine('line-0-0-up-hit')
   act(() => {
     vi.advanceTimersByTime(10)

@@ -105,7 +105,7 @@ select {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 0.4rem 0.6rem;
+  padding: 0.55rem 0.6rem;
   margin-left: 0.35rem;
 }
 
@@ -126,8 +126,21 @@ input[type='number'] {
   width: 4rem;
 }
 
+.slots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 560px) {
+  .slots {
+    grid-template-columns: 1fr;
+  }
+}
+
 .slot {
   margin: 0.75rem 0;
+  min-width: 0;
 }
 
 .slot p {
@@ -251,6 +264,7 @@ button:disabled {
   stroke: var(--line-idle);
   stroke-width: 5;
   stroke-linecap: round;
+  opacity: 0.1;
 }
 
 .line-hit {
@@ -261,6 +275,7 @@ button:disabled {
 
 .line-idle:has(+ .line-hit:hover) {
   stroke: var(--line-hover);
+  opacity: 1;
 }
 
 .box-open {

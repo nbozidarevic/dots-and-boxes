@@ -1,4 +1,5 @@
 import type { GameState, Move, PlayerFn, RandomFn } from '../types.js'
+import type { PlayerInfo } from './index.js'
 import { searchBestMove } from './search.js'
 import type { SearchOptions } from './search.js'
 import { smartGreedyPlayer } from './smartGreedy.js'
@@ -20,3 +21,17 @@ export function createAlphaBetaPlayer(options: AlphaBetaOptions = {}): PlayerFn 
 }
 
 export const alphaBetaPlayer: PlayerFn = createAlphaBetaPlayer()
+
+export const alphaBetaInfo: PlayerInfo = {
+  id: 'alpha-beta',
+  name: 'Alpha-Beta',
+  description:
+    'Searches the game tree with alpha-beta pruning, a transposition table and tactical extension through forced captures; solves small endgames exactly.',
+  difficulty: 5,
+  details:
+    'Alpha-Beta searches the game tree up to 6 quiet moves deep (box completions are searched for free, ' +
+    'so forced capture sequences resolve exactly) with a 50,000-node budget. Alpha-beta pruning plus a ' +
+    'transposition table cut the search down, and completing moves are tried first for early cutoffs. ' +
+    'Positions past the horizon score zero, so it plays quiet moves by search order there.',
+  play: alphaBetaPlayer,
+}

@@ -1,4 +1,5 @@
 import type { GameState, Move, RandomFn } from '../types.js'
+import type { PlayerInfo } from './index.js'
 import { shuffled } from './shared.js'
 import { smartGreedyPlayer } from './smartGreedy.js'
 
@@ -342,4 +343,18 @@ function runMinimax(state: GameState, map: MapState, depth: number, rng: RandomF
 export function minimaxPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
   const result = runMinimax(state, buildMap(state), 1, rng)
   return result.move ?? smartGreedyPlayer(state, rng)
+}
+
+export const minimaxInfo: PlayerInfo = {
+  id: 'minimax',
+  name: 'Minimax',
+  description:
+    'Analyzes box chains and searches ahead with a depth-limited minimax evaluation to decide when sacrificing boxes pays off later.',
+  difficulty: 4,
+  details:
+    'Minimax reasons about chains: sequences of boxes where capturing one enables capturing the next. ' +
+    'It detects open and closed chains, takes boxes while fresh territory remains, and resolves murky ' +
+    'endgames with a depth-limited (5 ply) minimax search that scores multi-box moves at face value. ' +
+    'It plays a strong positional game on larger boards but can misjudge small, tactical endgames.',
+  play: minimaxPlayer,
 }

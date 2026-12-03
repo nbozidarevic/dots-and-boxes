@@ -10,6 +10,7 @@ import {
   wouldCompleteBox,
 } from '../game.js'
 import { createSeededRng } from '../rng.js'
+import type { PlayerInfo } from './index.js'
 import { searchBestMove } from './search.js'
 import { smartGreedyPlayer } from './smartGreedy.js'
 
@@ -179,4 +180,19 @@ export function chainControlPlayer(state: GameState, rng: RandomFn = Math.random
     }
   }
   return searchBestMove(state, SEARCH_BUDGET)?.move ?? smartGreedyPlayer(state, rng)
+}
+
+export const chainControlInfo: PlayerInfo = {
+  id: 'chain-control',
+  name: 'Chain Control',
+  description:
+    'Searches like alpha-beta, solves small endgames exactly, and sacrifices the last two boxes of a chain whenever playouts show the sacrifice wins control.',
+  difficulty: 5,
+  details:
+    'Chain Control plays the endgame the way theory says to. Positions with 12 or fewer lines left are ' +
+    'solved exactly by game-tree search. Earlier, when a chain is down to its last two boxes, it compares ' +
+    'taking them against the classic loony sacrifice — giving both boxes away so the opponent must move ' +
+    'first afterwards — judging the options with 50 smart-greedy playouts each. All other moves come from ' +
+    'the same search alpha-beta uses.',
+  play: chainControlPlayer,
 }
