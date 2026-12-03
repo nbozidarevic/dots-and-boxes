@@ -154,6 +154,12 @@ input[type='number'] {
   margin-top: 1rem;
 }
 
+.nav-row {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
 button {
   font: inherit;
   background: var(--button-bg);

@@ -1,27 +1,93 @@
 import { useState } from 'react'
+import type { Move } from '@dots-and-boxes/core'
 import { Board } from './Board'
 import { Scoreboard } from './Scoreboard'
+import { encodeGameLink } from './share'
 import { MAX_AI_DELAY_MS, slotName, useGame } from './useGame'
 import type { GameConfig } from './types'
 
 interface GameScreenProps {
   readonly config: GameConfig
+  readonly initialMoves?: readonly Move[]
   readonly onExit: () => void
 }
 
-export function GameScreen({ config, onExit }: GameScreenProps) {
+export function GameScreen({ config, initialMoves = [], onExit }: GameScreenProps) {
   const [aiDelayMs, setAiDelayMs] = useState(250)
-  const { state, over, humanTurn, thinking, humanMove, restart } = useGame(config, aiDelayMs)
+  const [copied, setCopied] = useState(false)
+  const {
+    state,
+    over,
+    humanTurn,
+    thinking,
+    humanMove,
+    restart,
+    goTo,
+    undo,
+    viewIndex,
+    moveTotal,
+    canGoBack,
+    canGoForward,
+    canUndo,
+  } = useGame(config, aiDelayMs, initialMoves)
   const bothHuman = config.playerA.kind === 'human' && config.playerB.kind === 'human'
   const hasAi = !bothHuman
   const nameA = slotName(config.playerA, bothHuman ? 'Player 1' : 'You')
   const nameB = slotName(config.playerB, bothHuman ? 'Player 2' : 'You')
+  const browsing = viewIndex !== moveTotal
+
+  const copyLink = async () => {
+    if (navigator.clipboard === undefined) {
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(
+        `${window.location.origin}${window.location.pathname}${encodeGameLink(config, state.moves)}`,
+      )
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      // Clipboard unavailable; leave the button unchanged.
+    }
+  }
 
   return (
     <div className="game-screen">
       <Scoreboard state={state} nameA={nameA} nameB={nameB} />
       <div className="board-wrap">
         <Board state={state} interactive={humanTurn} onMove={humanMove} />
+      </div>
+      <div className="controls nav-row">
+        <button
+          type="button"
+          className="ghost"
+          disabled={!canGoBack}
+          onClick={() => goTo(viewIndex - 1)}
+          data-testid="nav-back"
+        >
+          ← Back
+        </button>
+        <span className="muted" data-testid="move-counter">
+          Move {viewIndex} of {moveTotal}
+        </span>
+        <button
+          type="button"
+          className="ghost"
+          disabled={!canGoForward}
+          onClick={() => goTo(viewIndex + 1)}
+          data-testid="nav-forward"
+        >
+          Forward →
+        </button>
+        <button
+          type="button"
+          className="ghost"
+          disabled={!canUndo}
+          onClick={undo}
+          data-testid="nav-undo"
+        >
+          Undo
+        </button>
       </div>
       {hasAi && (
         <label className="delay">
@@ -38,17 +104,22 @@ export function GameScreen({ config, onExit }: GameScreenProps) {
         </label>
       )}
       <p className="status" data-testid="status" aria-live="polite">
-        {over
-          ? `${state.moves.length} moves played`
-          : thinking
-            ? `${state.currentPlayer === 0 ? nameA : nameB} is thinking…`
-            : humanTurn
-              ? 'Your move — click a line'
-              : `Move ${state.moves.length + 1}`}
+        {browsing
+          ? `Viewing move ${viewIndex} of ${moveTotal}`
+          : over
+            ? `${state.moves.length} moves played`
+            : thinking
+              ? `${state.currentPlayer === 0 ? nameA : nameB} is thinking…`
+              : humanTurn
+                ? 'Your move — click a line'
+                : `Move ${state.moves.length + 1}`}
       </p>
       <div className="controls">
         <button type="button" onClick={restart}>
           Restart
+        </button>
+        <button type="button" className="ghost" onClick={copyLink} data-testid="copy-link">
+          {copied ? 'Copied!' : 'Copy link'}
         </button>
         <button type="button" className="ghost" onClick={onExit}>
           New game

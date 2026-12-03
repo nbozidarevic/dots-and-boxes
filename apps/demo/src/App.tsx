@@ -1,12 +1,23 @@
 import { useState } from 'react'
+import type { Move } from '@dots-and-boxes/core'
 import { GameScreen } from './game/GameScreen'
 import type { GameConfig } from './game/types'
+import { decodeGameLink } from './game/share'
 import { SetupScreen } from './setup/SetupScreen'
 
-type Screen = { name: 'setup' } | { name: 'game'; config: GameConfig }
+type Screen =
+  { name: 'setup' } | { name: 'game'; config: GameConfig; initialMoves: Move[]; key: number }
+
+function initialScreen(): Screen {
+  const shared = decodeGameLink(window.location.hash)
+  if (shared !== null) {
+    return { name: 'game', config: shared.config, initialMoves: shared.moves, key: 0 }
+  }
+  return { name: 'setup' }
+}
 
 function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'setup' })
+  const [screen, setScreen] = useState<Screen>(initialScreen)
 
   return (
     <div className="app">
@@ -16,11 +27,21 @@ function App() {
       </header>
       <main>
         {screen.name === 'setup' ? (
-          <SetupScreen onStart={(config) => setScreen({ name: 'game', config })} />
+          <SetupScreen
+            onStart={(config) =>
+              setScreen((prev) => ({
+                name: 'game',
+                config,
+                initialMoves: [],
+                key: prev.name === 'game' ? prev.key + 1 : 0,
+              }))
+            }
+          />
         ) : (
           <GameScreen
-            key={`${screen.config.rows}x${screen.config.cols}-${screen.config.playerA.kind}-${screen.config.playerB.kind}`}
+            key={screen.key}
             config={screen.config}
+            initialMoves={screen.initialMoves}
             onExit={() => setScreen({ name: 'setup' })}
           />
         )}
