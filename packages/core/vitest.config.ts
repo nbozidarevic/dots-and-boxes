@@ -5,6 +5,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text'],
+      exclude: ['benchmark/**'],
       thresholds: {
         lines: 95,
         functions: 95,

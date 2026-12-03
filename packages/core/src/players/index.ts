@@ -1,5 +1,8 @@
 import type { PlayerFn } from '../types'
+import { alphaBetaPlayer } from './alphaBeta'
+import { chainControlPlayer } from './chainControl'
 import { greedyPlayer } from './greedy'
+import { mctsPlayer } from './mcts'
 import { minimaxPlayer } from './minimax'
 import { randomPlayer } from './random'
 import { smartGreedyPlayer } from './smartGreedy'
@@ -39,6 +42,27 @@ export const players: readonly PlayerInfo[] = [
     description:
       'Analyzes box chains and searches ahead with a depth-limited minimax evaluation to decide when sacrificing boxes pays off later.',
     play: minimaxPlayer,
+  },
+  {
+    id: 'alpha-beta',
+    name: 'Alpha-Beta',
+    description:
+      'Searches the game tree with alpha-beta pruning, a transposition table and tactical extension through forced captures; solves small endgames exactly.',
+    play: alphaBetaPlayer,
+  },
+  {
+    id: 'chain-control',
+    name: 'Chain Control',
+    description:
+      'Searches like alpha-beta, solves small endgames exactly, and sacrifices the last two boxes of a chain whenever playouts show the sacrifice wins control.',
+    play: chainControlPlayer,
+  },
+  {
+    id: 'mcts',
+    name: 'Monte Carlo Tree Search',
+    description:
+      'Grows a search tree guided by win statistics, judging positions by thousands of simulated random playouts rather than hand-written rules.',
+    play: mctsPlayer,
   },
 ]
 

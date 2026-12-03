@@ -125,6 +125,44 @@ function firstAvailableMove(map: MapState, row: number, col: number): Move | nul
   return null
 }
 
+/** Counts the boxes a line would complete if drawn on the map now (0, 1 or 2). */
+function completionsForLine(
+  map: MapState,
+  rows: number,
+  cols: number,
+  row: number,
+  col: number,
+  direction: number,
+): number {
+  let count = availableCount(map, row, col) === 1 ? 1 : 0
+  const nextRow = row + D_ROW[direction]
+  const nextCol = col + D_COL[direction]
+  if (
+    nextRow >= 0 &&
+    nextRow < rows &&
+    nextCol >= 0 &&
+    nextCol < cols &&
+    availableCount(map, nextRow, nextCol) === 1
+  ) {
+    count += 1
+  }
+  return count
+}
+
+function completionsForMove(map: MapState, rows: number, cols: number, move: Move): number {
+  const boxes: Array<{ row: number; col: number }> =
+    move.direction === 'up'
+      ? [
+          ...(move.row > 0 ? [{ row: move.row - 1, col: move.col }] : []),
+          ...(move.row < rows ? [{ row: move.row, col: move.col }] : []),
+        ]
+      : [
+          ...(move.col > 0 ? [{ row: move.row, col: move.col - 1 }] : []),
+          ...(move.col < cols ? [{ row: move.row, col: move.col }] : []),
+        ]
+  return boxes.filter((box) => availableCount(map, box.row, box.col) === 1).length
+}
+
 interface GroupedLine {
   readonly row: number
   readonly col: number
@@ -226,10 +264,11 @@ function runMinimax(state: GameState, map: MapState, depth: number, rng: RandomF
   if (groups[3].length + groups[4].length > 0) {
     if (groups[1].length > 0) {
       const pick = shuffled(groups[1], rng)[0]
+      const gained = completionsForLine(map, rows, cols, pick.row, pick.col, pick.direction)
       drawOnMap(map, rows, cols, pick.row, pick.col, pick.direction)
       return {
         move: toCanonicalMove(pick.row, pick.col, pick.direction),
-        score: 1 + runMinimax(state, map, depth + 1, rng).score,
+        score: gained + runMinimax(state, map, depth + 1, rng).score,
       }
     }
     const pool = shuffled([...groups[3], ...groups[4]], rng)
@@ -259,15 +298,15 @@ function runMinimax(state: GameState, map: MapState, depth: number, rng: RandomF
   if (start !== null) {
     const move = firstAvailableMove(map, start.row, start.col)
     if (move !== null) {
+      const gained = completionsForMove(map, rows, cols, move)
       drawCanonicalOnMap(map, rows, cols, move)
-      return { move, score: 1 + runMinimax(state, map, depth + 1, rng).score }
+      return { move, score: gained + runMinimax(state, map, depth + 1, rng).score }
     }
   }
 
   let best: ScoredMove | null = null
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const available = availableCount(map, row, col)
       for (let dir = UP; dir <= LEFT; dir++) {
         if (map[row][col][dir]) {
           continue
@@ -281,11 +320,12 @@ function runMinimax(state: GameState, map: MapState, depth: number, rng: RandomF
           continue
         }
         const next = cloneMap(map)
+        const gained = completionsForLine(map, rows, cols, row, col, dir)
         drawOnMap(next, rows, cols, row, col, dir)
         const move = toCanonicalMove(row, col, dir)
         const candidate: ScoredMove =
-          available === 1
-            ? { move, score: 1 + runMinimax(state, next, depth + 1, rng).score }
+          gained > 0
+            ? { move, score: gained + runMinimax(state, next, depth + 1, rng).score }
             : { move, score: -runMinimax(state, next, depth + 1, rng).score }
         if (best === null || candidate.score > best.score) {
           best = candidate

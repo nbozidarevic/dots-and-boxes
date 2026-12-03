@@ -1,15 +1,8 @@
-import { isGameOver, playMove } from './index'
+import { createSeededRng, isGameOver, playMove } from './index'
 import type { GameState, Move, PlayerFn, RandomFn } from './index'
 
 export function mulberry32(seed: number): RandomFn {
-  let a = seed
-  return () => {
-    a |= 0
-    a = (a + 0x6d2b79f5) | 0
-    let t = Math.imul(a ^ (a >>> 15), 1 | a)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
+  return createSeededRng(seed)
 }
 
 export function totalLines(rows: number, cols: number): number {

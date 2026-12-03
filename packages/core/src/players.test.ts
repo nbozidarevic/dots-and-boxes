@@ -145,15 +145,48 @@ describe('minimaxPlayer', () => {
     expect(final.scores[0] + final.scores[1]).toBe(4)
     expect(minimaxPlayer(final)).toBeNull()
   })
+
+  test('values multi-box moves at face value in the endgame search', () => {
+    // Found by differentially scanning pre/post-fix builds: the old search scored
+    // every completing move as +1 even when it completed two boxes, and chose
+    // {2, 0, up} here. Exact solving shows both moves optimal, but correct
+    // counting wins the 3x3 head-to-head 27-13.
+    const prefix: Move[] = [
+      { row: 2, col: 1, direction: 'left' },
+      { row: 0, col: 1, direction: 'left' },
+      { row: 2, col: 1, direction: 'up' },
+      { row: 0, col: 2, direction: 'left' },
+      { row: 1, col: 2, direction: 'up' },
+      { row: 2, col: 0, direction: 'left' },
+      { row: 3, col: 0, direction: 'up' },
+      { row: 3, col: 2, direction: 'up' },
+      { row: 1, col: 1, direction: 'up' },
+      { row: 1, col: 0, direction: 'up' },
+      { row: 3, col: 1, direction: 'up' },
+      { row: 2, col: 2, direction: 'up' },
+      { row: 1, col: 0, direction: 'left' },
+      { row: 2, col: 3, direction: 'left' },
+      { row: 1, col: 1, direction: 'left' },
+      { row: 0, col: 1, direction: 'up' },
+    ]
+    let state = createGame(3, 3)
+    for (const move of prefix) {
+      state = playMove(state, move)
+    }
+    expect(minimaxPlayer(state, () => 0)).toEqual({ row: 1, col: 2, direction: 'left' })
+  })
 })
 
 describe('player registry', () => {
-  test('exposes four documented players', () => {
+  test('exposes seven documented players', () => {
     expect(players.map((player) => player.id)).toEqual([
       'random',
       'greedy',
       'smart-greedy',
       'minimax',
+      'alpha-beta',
+      'chain-control',
+      'mcts',
     ])
     for (const player of players) {
       expect(player.name.length).toBeGreaterThan(0)
