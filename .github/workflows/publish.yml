@@ -1,0 +1,36 @@
+name: Publish
+
+# Publishes dots-and-boxes-ai to npm via trusted publishing (OIDC, no tokens).
+# One-time setup on npmjs.com: package Settings -> Trusted Publisher ->
+# this repo + the `publish` workflow. Then cut a GitHub Release whose tag is
+# `v` + the version in packages/core/package.json (e.g. v0.2.0).
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - name: Check tag matches package version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./packages/core/package.json').version")
+          if [ "$TAG" != "$PKG" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package version $PKG"
+            exit 1
+          fi
+      - run: npm ci
+      # Trusted publishing needs a recent npm with OIDC support.
+      - run: npm install -g npm@latest
+      - run: npm publish -w dots-and-boxes-ai --provenance --access public

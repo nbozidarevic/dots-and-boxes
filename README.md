@@ -106,11 +106,14 @@ Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),
 ## Publishing (npm)
 
 `packages/core` publishes as `dots-and-boxes-ai` (`prepack` builds ESM/CJS/declarations,
-verified against ESM, CJS and `nodenext` TypeScript consumers). To publish:
+verified against ESM, CJS and `nodenext` TypeScript consumers). Releases go out
+automatically with provenance via the `publish` workflow:
 
-1. Drop `"private"` from `packages/core/package.json`.
-2. `npm publish -w dots-and-boxes-ai --provenance` (requires npm 2FA; first
-   publish is manual, later ones can move to CI trusted publishing).
+1. One-time npmjs.com setup: package Settings → Trusted Publisher → this repo
+   and the `publish` workflow.
+2. Bump the version in `packages/core/package.json`, commit and push.
+3. Cut a GitHub Release tagged `v` + version (e.g. `v0.2.0`); publishing starts
+   on release. The workflow refuses to run when the tag and version disagree.
 
 ## License
 
