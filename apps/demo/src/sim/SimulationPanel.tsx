@@ -14,7 +14,7 @@ const GAME_CHOICES = [10, 25, 50, 100, 250]
 
 export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelProps) {
   const [games, setGames] = useState(50)
-  const { status, progress, results, run, cancel, reset } = useSimulation()
+  const { status, progress, currentPct, results, run, cancel, reset } = useSimulation()
   const ready = slotA.kind === 'ai' && slotB.kind === 'ai'
 
   // Results describe the inputs they ran with; never show them for others.
@@ -69,7 +69,7 @@ export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelPro
       {!ready && <p className="muted">Pick two AIs above to enable simulation.</p>}
       {status === 'running' && (
         <p className="muted" data-testid="sim-progress">
-          {progress} / {games} games…
+          Game {Math.min(progress + 1, games)} of {games} · {currentPct}% of current game
         </p>
       )}
       {status === 'done' && results !== null && (

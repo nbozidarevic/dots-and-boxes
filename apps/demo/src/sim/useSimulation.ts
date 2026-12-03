@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAI } from '@dots-and-boxes/core'
 import type { SimJobMessage, SimJobRequest, SimResults } from './simWorker'
-import { playSimGame } from './simWorker'
+import { runSimulationJob } from './simWorker'
 
 export type { SimResults }
 
@@ -20,6 +20,7 @@ const FALLBACK_CHUNK_GAMES = 4
 export function useSimulation() {
   const [status, setStatus] = useState<SimStatus>('idle')
   const [progress, setProgress] = useState(0)
+  const [currentPct, setCurrentPct] = useState(0)
   const [results, setResults] = useState<SimResults | null>(null)
   const cancelRef = useRef(false)
   const workerRef = useRef<Worker | null>(null)
@@ -48,17 +49,12 @@ export function useSimulation() {
     stopWorker()
     setStatus('idle')
     setProgress(0)
+    setCurrentPct(0)
     setResults(null)
   }, [stopWorker])
 
   const runFallback = useCallback((config: SimConfig) => {
-    const aiA = getAI(config.playerAId)
-    const aiB = getAI(config.playerBId)
-    if (aiA === null || aiB === null) {
-      setStatus('idle')
-      return
-    }
-    let played = 0
+    let offset = 0
     let winsA = 0
     let winsB = 0
     let ties = 0
@@ -71,21 +67,18 @@ export function useSimulation() {
         setStatus('idle')
         return
       }
-      const end = Math.min(played + FALLBACK_CHUNK_GAMES, config.games)
-      for (; played < end; played++) {
-        const final = playSimGame(config.rows, config.cols, aiA.play, aiB.play, Math.random)
-        totalA += final.scores[0]
-        totalB += final.scores[1]
-        if (final.scores[0] > final.scores[1]) {
-          winsA += 1
-        } else if (final.scores[1] > final.scores[0]) {
-          winsB += 1
-        } else {
-          ties += 1
-        }
-      }
-      setProgress(played)
-      if (played >= config.games) {
+      const count = Math.min(FALLBACK_CHUNK_GAMES, config.games - offset)
+      const slice = runSimulationJob({ ...config, games: count }, Math.random, (played, pct) => {
+        setProgress(offset + played)
+        setCurrentPct(pct)
+      })
+      winsA += slice.winsA
+      winsB += slice.winsB
+      ties += slice.ties
+      totalA += slice.avgA * count
+      totalB += slice.avgB * count
+      offset += count
+      if (offset >= config.games) {
         setResults({
           games: config.games,
           winsA,
@@ -112,6 +105,7 @@ export function useSimulation() {
       stopWorker()
       setStatus('running')
       setProgress(0)
+      setCurrentPct(0)
       setResults(null)
 
       if (typeof Worker === 'undefined') {
@@ -124,9 +118,11 @@ export function useSimulation() {
         const message = event.data
         if (message.kind === 'progress') {
           setProgress(message.played)
+          setCurrentPct(message.currentPct)
         } else {
           setResults(message.results)
           setStatus('done')
+          setCurrentPct(100)
           worker.terminate()
           workerRef.current = null
         }
@@ -148,5 +144,5 @@ export function useSimulation() {
     [runFallback, stopWorker],
   )
 
-  return { status, progress, results, run, cancel, reset }
+  return { status, progress, currentPct, results, run, cancel, reset }
 }

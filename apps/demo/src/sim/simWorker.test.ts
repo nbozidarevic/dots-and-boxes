@@ -12,8 +12,14 @@ test('plays the requested games and reports consistent totals', () => {
   expect(results.games).toBe(10)
   expect(results.winsA + results.winsB + results.ties).toBe(10)
   expect(results.avgA + results.avgB).toBeCloseTo(4, 10)
-  expect(onProgress).toHaveBeenLastCalledWith(10)
+  expect(onProgress).toHaveBeenLastCalledWith(10, 100)
   expect(onProgress.mock.calls.length).toBeGreaterThan(0)
+  for (const [played, pct] of onProgress.mock.calls) {
+    expect(played).toBeGreaterThanOrEqual(0)
+    expect(played).toBeLessThanOrEqual(10)
+    expect(pct).toBeGreaterThanOrEqual(0)
+    expect(pct).toBeLessThanOrEqual(100)
+  }
 })
 
 test('is deterministic for a fixed seed', () => {

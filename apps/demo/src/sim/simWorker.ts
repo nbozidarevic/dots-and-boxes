@@ -20,7 +20,7 @@ export interface SimResults {
 }
 
 export type SimJobMessage =
-  | { readonly kind: 'progress'; readonly played: number }
+  | { readonly kind: 'progress'; readonly played: number; readonly currentPct: number }
   | { readonly kind: 'done'; readonly results: SimResults }
 
 export function playSimGame(
@@ -29,6 +29,7 @@ export function playSimGame(
   aiA: AI,
   aiB: AI,
   rng: RandomFn,
+  onMove?: (state: GameState) => void,
 ): GameState {
   let state = createGame(rows, cols)
   let guard = 0
@@ -39,6 +40,7 @@ export function playSimGame(
       break
     }
     state = playMove(state, move)
+    onMove?.(state)
     guard += 1
   }
   return state
@@ -48,13 +50,14 @@ export function playSimGame(
 export function runSimulationJob(
   request: SimJobRequest,
   rng: RandomFn,
-  onProgress?: (played: number) => void,
+  onProgress?: (played: number, currentPct: number) => void,
 ): SimResults {
   const aiA = getAI(request.playerAId)
   const aiB = getAI(request.playerBId)
   if (aiA === null || aiB === null) {
     throw new Error(`Unknown AI ids: ${request.playerAId}, ${request.playerBId}`)
   }
+  const totalLines = (request.rows + 1) * request.cols + request.rows * (request.cols + 1)
   const started = performance.now()
   let winsA = 0
   let winsB = 0
@@ -62,7 +65,15 @@ export function runSimulationJob(
   let totalA = 0
   let totalB = 0
   for (let played = 0; played < request.games; played++) {
-    const final = playSimGame(request.rows, request.cols, aiA.play, aiB.play, rng)
+    let lastBucket = -1
+    const final = playSimGame(request.rows, request.cols, aiA.play, aiB.play, rng, (state) => {
+      const pct = Math.round((state.moves.length / totalLines) * 100)
+      const bucket = Math.floor(pct / 5)
+      if (bucket !== lastBucket) {
+        lastBucket = bucket
+        onProgress?.(played, pct)
+      }
+    })
     totalA += final.scores[0]
     totalB += final.scores[1]
     if (final.scores[0] > final.scores[1]) {
@@ -72,7 +83,7 @@ export function runSimulationJob(
     } else {
       ties += 1
     }
-    onProgress?.(played + 1)
+    onProgress?.(played + 1, 100)
   }
   return {
     games: request.games,
@@ -93,8 +104,8 @@ const scope = globalThis as unknown as {
 }
 if (typeof self !== 'undefined' && typeof document === 'undefined') {
   scope.onmessage = (event: MessageEvent<SimJobRequest>) => {
-    const results = runSimulationJob(event.data, Math.random, (played) => {
-      scope.postMessage({ kind: 'progress', played })
+    const results = runSimulationJob(event.data, Math.random, (played, currentPct) => {
+      scope.postMessage({ kind: 'progress', played, currentPct })
     })
     scope.postMessage({ kind: 'done', results })
   }
