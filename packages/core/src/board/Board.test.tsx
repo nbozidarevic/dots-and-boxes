@@ -1,7 +1,8 @@
+// @vitest-environment jsdom
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
-import { createGame, playMove } from '@dots-and-boxes/core'
-import { Board } from './Board'
+import { createGame, playMove } from '../index.js'
+import { Board } from './Board.js'
 
 test('renders dots, idle lines and hit areas for a 2x2 board', () => {
   const onMove = vi.fn()

@@ -31,7 +31,7 @@ is forced to open them first).
 | Monte Carlo (MCTS) | UCT tree search over heuristic playouts, with exact small endgames.             |
 | Deepening          | Iterative deepening: searches until its second runs out.                        |
 
-Indicative strength on 3×3 (`npm run benchmark -w @dots-and-boxes/core`,
+Indicative strength on 3×3 (`npm run benchmark -w dots-and-boxes-ai`,
 round-robin, 2 games per pairing):
 
 | AI            | W   | L   | ms/move |
@@ -54,15 +54,15 @@ git clone https://github.com/nbozidarevic/dots-and-boxes.git
 cd dots-and-boxes
 npm install
 npm run dev        # demo at http://localhost:5173
-npm run test       # all unit tests (120 total)
+npm run test       # all unit tests (148 total)
 npm run build      # production demo build
-npm run benchmark -w @dots-and-boxes/core
+npm run benchmark -w dots-and-boxes-ai
 ```
 
 ## Using the library
 
 The engine has zero dependencies and ships ESM, CJS and TypeScript declarations.
-(Packaging is ready; the npm name is still to be decided — see below.)
+(Published as `dots-and-boxes-ai` — see Publishing below.)
 
 ```ts
 import {
@@ -72,7 +72,7 @@ import {
   isGameOver,
   playMove,
   randomAI,
-} from 'dots-and-boxes'
+} from 'dots-and-boxes-ai'
 
 let state = createGame(5, 5)
 while (!isGameOver(state)) {
@@ -97,8 +97,7 @@ Pass a `createSeededRng(seed)` source for fully deterministic games. See
 
 ```text
 apps/demo      Vite + React demo (English, minimal design, GitHub Pages deploy)
-packages/core  Rules engine, AI opponents, benchmark, 100 tests
-packages/ui    Reusable board component (4 tests)
+packages/core  Rules engine, AI opponents, board component, benchmark (120 tests)
 ```
 
 Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),
@@ -106,13 +105,12 @@ Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),
 
 ## Publishing (npm)
 
-`packages/core` is publish-ready (`prepack` builds ESM/CJS/declarations, verified
-against ESM, CJS and `nodenext` TypeScript consumers). The unscoped name
-`dots-and-boxes` is taken on npm (an unrelated, long-abandoned package), so the
-recommendation is a scoped publish as `@nbozidarevic/dots-and-boxes`. To publish:
+`packages/core` publishes as `dots-and-boxes-ai` (`prepack` builds ESM/CJS/declarations,
+verified against ESM, CJS and `nodenext` TypeScript consumers). To publish:
 
-1. Rename the package, drop `"private"`, set a version.
-2. `npm publish -w packages/core` (with provenance).
+1. Drop `"private"` from `packages/core/package.json`.
+2. `npm publish -w dots-and-boxes-ai --provenance` (requires npm 2FA; first
+   publish is manual, later ones can move to CI trusted publishing).
 
 ## License
 

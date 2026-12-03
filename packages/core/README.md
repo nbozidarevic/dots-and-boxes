@@ -8,13 +8,12 @@ This package lives in the [dots-and-boxes monorepo](https://github.com/nbozidare
 — see the [live demo](https://nbozidarevic.github.io/dots-and-boxes/) and the
 root README for benchmarks and background.
 
-> **Status:** publish-ready but not yet published; the npm name is still to be
-> decided (the unscoped `dots-and-boxes` is taken by an unrelated package).
+> **Status:** publish-ready; first published version will be `0.1.0`.
 
 ## Install
 
 ```sh
-npm install @nbozidarevic/dots-and-boxes
+npm install dots-and-boxes-ai
 ```
 
 ## Play a game
@@ -27,7 +26,7 @@ import {
   isGameOver,
   playMove,
   randomAI,
-} from '@nbozidarevic/dots-and-boxes'
+} from 'dots-and-boxes-ai'
 
 let state = createGame(5, 5) // 5x5 boxes
 while (!isGameOver(state)) {
@@ -54,6 +53,8 @@ returns a new one, so positions are trivially replayable and React-friendly.
 | `isLineDrawn`, `countBoxSides`, `getBoxOwner`, `getAdjacentBoxes` | Board inspection.                                                                                    |
 | `isGameOver(state)` / `getWinner(state)`                          | Completion and outcome (`0 \| 1 \| 'tie' \| null`).                                                  |
 | `serializeState` / `deserializeState`                             | JSON round-trip through the move log.                                                                |
+| `parseMove("0 1 left")`                                           | Parses `"row col direction"` text (full or single-letter sides).                                     |
+| `formatBoard(state)`                                              | ASCII rendering for terminals and logs.                                                              |
 
 A `Move` is `{ row, col, direction }` with `direction` in
 `'up' | 'right' | 'down' | 'left'`; any spelling of a line is accepted and
@@ -81,11 +82,27 @@ Advanced use: `searchBestMove` / `searchValue` expose the alpha-beta solver
 directly (exact game value with generous limits), and `createSeededRng(seed)`
 makes any AI deterministic.
 
+## Board component
+
+The `dots-and-boxes-ai/board` subpath exports a presentational React `Board`
+(`state`, `interactive`, `onMove` props) with themable CSS:
+
+```tsx
+import { Board } from 'dots-and-boxes-ai/board'
+import 'dots-and-boxes-ai/board.css'
+
+;<Board state={state} interactive={humanTurn} onMove={playMove} />
+```
+
+React is an optional peer dependency: engine-only users never install it.
+TypeScript users of the board also need `@types/react`, as with any React
+component library.
+
 ## Develop
 
-From the repo root: `npm run test -w @dots-and-boxes/core` (100 tests),
-`npm run test:coverage -w @dots-and-boxes/core`,
-`npm run benchmark -w @dots-and-boxes/core`.
+From the repo root: `npm run test -w dots-and-boxes-ai` (100 tests),
+`npm run test:coverage -w dots-and-boxes-ai`,
+`npm run benchmark -w dots-and-boxes-ai`.
 
 ## License
 

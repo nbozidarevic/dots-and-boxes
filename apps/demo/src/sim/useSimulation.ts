@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getAI } from '@dots-and-boxes/core'
+import { getAI } from 'dots-and-boxes-ai'
 import type { SimJobMessage, SimJobRequest, SimResults } from './simWorker'
 import { runSimulationJob } from './simWorker'
 

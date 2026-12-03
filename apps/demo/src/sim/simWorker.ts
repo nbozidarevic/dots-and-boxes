@@ -1,5 +1,5 @@
-import { createGame, getAI, isGameOver, playMove } from '@dots-and-boxes/core'
-import type { AI, GameState, RandomFn } from '@dots-and-boxes/core'
+import { createGame, getAI, isGameOver, playMove } from 'dots-and-boxes-ai'
+import type { AI, GameState, RandomFn } from 'dots-and-boxes-ai'
 
 export interface SimJobRequest {
   readonly rows: number

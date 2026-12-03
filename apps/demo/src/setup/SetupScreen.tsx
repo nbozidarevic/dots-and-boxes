@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getAI, ais } from '@dots-and-boxes/core'
+import { getAI, ais } from 'dots-and-boxes-ai'
 import type { GameConfig, Slot } from '../game/types'
 import { AIModal } from './AIModal'
 import { SimulationPanel } from '../sim/SimulationPanel'

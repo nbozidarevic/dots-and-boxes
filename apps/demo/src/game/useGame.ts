@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createGame, getAI, isGameOver, playMove, serializeState } from '@dots-and-boxes/core'
-import type { GameState, Move } from '@dots-and-boxes/core'
+import { createGame, getAI, isGameOver, playMove, serializeState } from 'dots-and-boxes-ai'
+import type { GameState, Move } from 'dots-and-boxes-ai'
 import type { AiWorkerMessage } from './aiWorker'
 import type { GameConfig, Slot } from './types'
 

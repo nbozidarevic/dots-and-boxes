@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Move } from '@dots-and-boxes/core'
-import { Board } from '@dots-and-boxes/ui'
+import type { Move } from 'dots-and-boxes-ai'
+import { Board } from 'dots-and-boxes-ai/board'
 import { Scoreboard } from './Scoreboard'
 import { encodeGameLink } from './share'
 import { MAX_AI_DELAY_MS, slotName, useGame } from './useGame'

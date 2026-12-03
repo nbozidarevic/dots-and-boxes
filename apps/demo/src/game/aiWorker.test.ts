@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { createGame, playMove, serializeState } from '@dots-and-boxes/core'
+import { createGame, playMove, serializeState } from 'dots-and-boxes-ai'
 import { computeAiMove } from './aiWorker'
 
 test('computes a legal move for the requested AI', () => {

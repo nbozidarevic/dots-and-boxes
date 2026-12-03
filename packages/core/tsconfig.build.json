@@ -10,5 +10,5 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "exclude": ["**/*.test.ts", "**/testUtils.ts"]
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "**/testUtils.ts", "**/test-setup.ts"]
 }

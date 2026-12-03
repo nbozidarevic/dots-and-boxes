@@ -1,5 +1,5 @@
-import { getWinner } from '@dots-and-boxes/core'
-import type { GameState } from '@dots-and-boxes/core'
+import { getWinner } from 'dots-and-boxes-ai'
+import type { GameState } from 'dots-and-boxes-ai'
 
 interface ScoreboardProps {
   readonly state: GameState

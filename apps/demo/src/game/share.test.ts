@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { createGame, playMove } from '@dots-and-boxes/core'
+import { createGame, playMove } from 'dots-and-boxes-ai'
 import { decodeGameLink, encodeGameLink } from './share'
 
 function twoMoves() {

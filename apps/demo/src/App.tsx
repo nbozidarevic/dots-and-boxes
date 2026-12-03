@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Move } from '@dots-and-boxes/core'
+import type { Move } from 'dots-and-boxes-ai'
 import { GameScreen } from './game/GameScreen'
 import type { GameConfig } from './game/types'
 import { decodeGameLink } from './game/share'

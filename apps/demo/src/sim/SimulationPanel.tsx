@@ -1,4 +1,4 @@
-import { getAI } from '@dots-and-boxes/core'
+import { getAI } from 'dots-and-boxes-ai'
 import type { Slot } from '../game/types'
 import { useSimulation } from './useSimulation'
 import { useEffect, useState } from 'react'

@@ -1,5 +1,5 @@
-import { deserializeState, getAI, isGameOver } from '@dots-and-boxes/core'
-import type { Move } from '@dots-and-boxes/core'
+import { deserializeState, getAI, isGameOver } from 'dots-and-boxes-ai'
+import type { Move } from 'dots-and-boxes-ai'
 
 export interface AiWorkerRequest {
   readonly state: string

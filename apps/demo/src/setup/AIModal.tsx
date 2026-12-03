@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { getAI } from '@dots-and-boxes/core'
+import { getAI } from 'dots-and-boxes-ai'
 
 interface AIModalProps {
   readonly playerId: string

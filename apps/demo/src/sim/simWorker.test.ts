@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { createSeededRng } from '@dots-and-boxes/core'
+import { createSeededRng } from 'dots-and-boxes-ai'
 import { runSimulationJob } from './simWorker'
 
 test('plays the requested games and reports consistent totals', () => {

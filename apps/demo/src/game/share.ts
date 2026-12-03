@@ -1,5 +1,5 @@
-import { createGame, getAI, playMove } from '@dots-and-boxes/core'
-import type { Move } from '@dots-and-boxes/core'
+import { createGame, getAI, playMove } from 'dots-and-boxes-ai'
+import type { Move } from 'dots-and-boxes-ai'
 import type { GameConfig, Slot } from './types'
 
 export interface SharedGame {
