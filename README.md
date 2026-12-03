@@ -3,7 +3,7 @@
 [![CI](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml/badge.svg)](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml)
 
 A [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes) playground: a
-framework-free TypeScript rules engine with eight AIs, plus a minimal
+framework-free TypeScript rules engine with nine AIs, plus a minimal
 web demo. It started as a university project and now lives here as a small,
 well-tested library of game AI techniques.
 
@@ -30,20 +30,22 @@ is forced to open them first).
 | Chain Control      | Search plus endgame control theory: exact small endgames and loony sacrifices.  |
 | Monte Carlo (MCTS) | UCT tree search over heuristic playouts, with exact small endgames.             |
 | Deepening          | Iterative deepening: searches until its second runs out.                        |
+| Q-Learning         | Learned linear weights over board features; no search at play time.             |
 
 Indicative strength on 3×3 (`npm run benchmark -w dots-and-boxes-ai`,
 round-robin, 2 games per pairing):
 
 | AI            | W   | L   | ms/move |
 | ------------- | --- | --- | ------- |
-| deepening     | 13  | 1   | 314.7   |
-| chain-control | 10  | 4   | 14.6    |
-| alpha-beta    | 9   | 5   | 14.5    |
-| mcts          | 9   | 5   | 22.1    |
-| smart-greedy  | 8   | 6   | 0.0     |
-| greedy        | 4   | 10  | 0.0     |
-| minimax       | 3   | 11  | 0.0     |
-| random        | 0   | 14  | 0.0     |
+| deepening     | 14  | 2   | 319.4   |
+| chain-control | 12  | 4   | 14.4    |
+| alpha-beta    | 11  | 5   | 14.2    |
+| mcts          | 10  | 6   | 22.3    |
+| smart-greedy  | 8   | 8   | 0.0     |
+| q-learning    | 8   | 8   | 0.0     |
+| minimax       | 5   | 11  | 0.0     |
+| greedy        | 4   | 12  | 0.0     |
+| random        | 0   | 16  | 0.0     |
 
 ## Quickstart
 
@@ -54,7 +56,7 @@ git clone https://github.com/nbozidarevic/dots-and-boxes.git
 cd dots-and-boxes
 npm install
 npm run dev        # demo at http://localhost:5173
-npm run test       # all unit tests (148 total)
+npm run test       # all unit tests (154 total)
 npm run build      # production demo build
 npm run benchmark -w dots-and-boxes-ai
 ```

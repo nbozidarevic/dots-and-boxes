@@ -55,6 +55,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "benchmark": "tsx benchmark/run.ts",
+    "train": "tsx training/trainQ.ts",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -68,6 +69,7 @@
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.11",
     "@types/react": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "^5.1.2",

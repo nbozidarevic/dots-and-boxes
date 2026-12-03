@@ -5,6 +5,7 @@ import { deepeningInfo, deepeningAI } from './deepening.js'
 import { greedyInfo, greedyAI } from './greedy.js'
 import { mctsInfo, mctsAI } from './mcts.js'
 import { minimaxInfo, minimaxAI } from './minimax.js'
+import { qLearningInfo, qLearningAI } from './qLearning.js'
 import { randomInfo, randomAI } from './random.js'
 import { smartGreedyInfo, smartGreedyAI } from './smartGreedy.js'
 
@@ -34,6 +35,8 @@ export {
   mctsAI,
   minimaxInfo,
   minimaxAI,
+  qLearningInfo,
+  qLearningAI,
   randomInfo,
   randomAI,
   smartGreedyInfo,
@@ -49,6 +52,7 @@ export const ais: readonly AIInfo[] = [
   chainControlInfo,
   mctsInfo,
   deepeningInfo,
+  qLearningInfo,
 ]
 
 export function getAI(id: string): AIInfo | null {

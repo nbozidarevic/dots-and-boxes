@@ -1,7 +1,7 @@
 # dots-and-boxes core
 
 Framework-free TypeScript engine for [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes):
-immutable game states plus eight AIs, from random taps to chain control.
+immutable game states plus nine AIs, from random taps to chain control.
 Zero dependencies. Ships ESM, CJS and TypeScript declarations.
 
 This package lives in the [dots-and-boxes monorepo](https://github.com/nbozidarevic/dots-and-boxes)
@@ -77,6 +77,7 @@ and descriptions, or import AIs directly:
 | `chainControlAI`                                                | `chain-control` | Search, exact small endgames, loony sacrifices. |
 | `mctsAI` / `createMctsAI({ iterations, exploration, playout })` | `mcts`          | UCT search, heuristic playouts, exact endgames. |
 | `deepeningAI` / `createDeepeningAI({ timeMs, maxDepth })`       | `deepening`     | Iterative deepening on a time budget.           |
+| `qLearningAI` / `createQLearningAI(weights)`                    | `q-learning`    | Learned linear weights, greedy play.            |
 
 Advanced use: `searchBestMove` / `searchValue` expose the alpha-beta solver
 directly (exact game value with generous limits), and `createSeededRng(seed)`
@@ -100,7 +101,7 @@ component library.
 
 ## Develop
 
-From the repo root: `npm run test -w dots-and-boxes-ai` (100 tests),
+From the repo root: `npm run test -w dots-and-boxes-ai` (126 tests),
 `npm run test:coverage -w dots-and-boxes-ai`,
 `npm run benchmark -w dots-and-boxes-ai`.
 
