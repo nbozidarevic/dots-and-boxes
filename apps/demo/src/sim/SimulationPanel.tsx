@@ -1,7 +1,7 @@
 import { getAI } from '@dots-and-boxes/core'
 import type { Slot } from '../game/types'
 import { useSimulation } from './useSimulation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 interface SimulationPanelProps {
   readonly rows: number
@@ -14,8 +14,13 @@ const GAME_CHOICES = [10, 25, 50, 100, 250]
 
 export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelProps) {
   const [games, setGames] = useState(50)
-  const { status, progress, results, run, cancel } = useSimulation()
+  const { status, progress, results, run, cancel, reset } = useSimulation()
   const ready = slotA.kind === 'ai' && slotB.kind === 'ai'
+
+  // Results describe the inputs they ran with; never show them for others.
+  useEffect(() => {
+    reset()
+  }, [rows, cols, slotA, slotB, reset])
   const nameA = slotA.kind === 'ai' ? (getAI(slotA.playerId)?.name ?? slotA.playerId) : 'Human'
   const nameB = slotB.kind === 'ai' ? (getAI(slotB.playerId)?.name ?? slotB.playerId) : 'Human'
 
@@ -28,7 +33,10 @@ export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelPro
           Games{' '}
           <select
             value={games}
-            onChange={(event) => setGames(Number(event.target.value))}
+            onChange={(event) => {
+              setGames(Number(event.target.value))
+              reset()
+            }}
             disabled={status === 'running'}
             data-testid="sim-games"
           >

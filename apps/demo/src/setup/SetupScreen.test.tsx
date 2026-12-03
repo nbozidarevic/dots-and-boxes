@@ -64,3 +64,17 @@ test('simulation runs games and reports results', async () => {
   const results = await screen.findByTestId('sim-results', undefined, { timeout: 10000 })
   expect(results.textContent).toContain('10 games')
 }, 15000)
+
+test('changing the AI selection clears simulation results', async () => {
+  const onStart = vi.fn()
+  render(<SetupScreen onStart={onStart} />)
+  fireEvent.change(screen.getByTestId('setup-rows'), { target: { value: '2' } })
+  fireEvent.change(screen.getByTestId('setup-cols'), { target: { value: '2' } })
+  fireEvent.change(screen.getByTestId('setup-slot-a'), { target: { value: 'random' } })
+  fireEvent.change(screen.getByTestId('setup-slot-b'), { target: { value: 'greedy' } })
+  fireEvent.change(screen.getByTestId('sim-games'), { target: { value: '10' } })
+  fireEvent.click(screen.getByTestId('sim-run'))
+  await screen.findByTestId('sim-results', undefined, { timeout: 10000 })
+  fireEvent.change(screen.getByTestId('setup-slot-a'), { target: { value: 'minimax' } })
+  expect(screen.queryByTestId('sim-results')).not.toBeInTheDocument()
+}, 15000)

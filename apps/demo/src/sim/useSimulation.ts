@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createGame, getAI, isGameOver, playMove } from '@dots-and-boxes/core'
+import { getAI } from '@dots-and-boxes/core'
+import type { SimJobMessage, SimJobRequest, SimResults } from './simWorker'
+import { playSimGame } from './simWorker'
+
+export type { SimResults }
 
 export interface SimConfig {
   readonly rows: number
@@ -9,47 +13,51 @@ export interface SimConfig {
   readonly games: number
 }
 
-export interface SimResults {
-  readonly games: number
-  readonly winsA: number
-  readonly winsB: number
-  readonly ties: number
-  readonly avgA: number
-  readonly avgB: number
-  readonly msTotal: number
-}
-
 export type SimStatus = 'idle' | 'running' | 'done'
 
-const CHUNK_GAMES = 4
+const FALLBACK_CHUNK_GAMES = 4
 
 export function useSimulation() {
   const [status, setStatus] = useState<SimStatus>('idle')
   const [progress, setProgress] = useState(0)
   const [results, setResults] = useState<SimResults | null>(null)
   const cancelRef = useRef(false)
+  const workerRef = useRef<Worker | null>(null)
+
+  const stopWorker = useCallback(() => {
+    workerRef.current?.terminate()
+    workerRef.current = null
+  }, [])
 
   useEffect(() => {
+    const cancel = cancelRef
     return () => {
-      cancelRef.current = true
+      cancel.current = true
+      workerRef.current?.terminate()
+      workerRef.current = null
     }
   }, [])
 
   const cancel = useCallback(() => {
     cancelRef.current = true
-  }, [])
+    stopWorker()
+  }, [stopWorker])
 
-  const run = useCallback((config: SimConfig) => {
+  const reset = useCallback(() => {
+    cancelRef.current = true
+    stopWorker()
+    setStatus('idle')
+    setProgress(0)
+    setResults(null)
+  }, [stopWorker])
+
+  const runFallback = useCallback((config: SimConfig) => {
     const aiA = getAI(config.playerAId)
     const aiB = getAI(config.playerBId)
     if (aiA === null || aiB === null) {
+      setStatus('idle')
       return
     }
-    cancelRef.current = false
-    setStatus('running')
-    setProgress(0)
-    setResults(null)
-
     let played = 0
     let winsA = 0
     let winsB = 0
@@ -63,26 +71,14 @@ export function useSimulation() {
         setStatus('idle')
         return
       }
-      const end = Math.min(played + CHUNK_GAMES, config.games)
+      const end = Math.min(played + FALLBACK_CHUNK_GAMES, config.games)
       for (; played < end; played++) {
-        let state = createGame(config.rows, config.cols)
-        let guard = 0
-        while (!isGameOver(state)) {
-          const move = (state.currentPlayer === 0 ? aiA : aiB).play(state)
-          if (move === null) {
-            break
-          }
-          state = playMove(state, move)
-          guard += 1
-          if (guard > config.rows * config.cols * 4 + 10) {
-            break
-          }
-        }
-        totalA += state.scores[0]
-        totalB += state.scores[1]
-        if (state.scores[0] > state.scores[1]) {
+        const final = playSimGame(config.rows, config.cols, aiA.play, aiB.play, Math.random)
+        totalA += final.scores[0]
+        totalB += final.scores[1]
+        if (final.scores[0] > final.scores[1]) {
           winsA += 1
-        } else if (state.scores[1] > state.scores[0]) {
+        } else if (final.scores[1] > final.scores[0]) {
           winsB += 1
         } else {
           ties += 1
@@ -107,5 +103,50 @@ export function useSimulation() {
     setTimeout(chunk, 0)
   }, [])
 
-  return { status, progress, results, run, cancel }
+  const run = useCallback(
+    (config: SimConfig) => {
+      if (getAI(config.playerAId) === null || getAI(config.playerBId) === null) {
+        return
+      }
+      cancelRef.current = false
+      stopWorker()
+      setStatus('running')
+      setProgress(0)
+      setResults(null)
+
+      if (typeof Worker === 'undefined') {
+        runFallback(config)
+        return
+      }
+      const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' })
+      workerRef.current = worker
+      worker.onmessage = (event: MessageEvent<SimJobMessage>) => {
+        const message = event.data
+        if (message.kind === 'progress') {
+          setProgress(message.played)
+        } else {
+          setResults(message.results)
+          setStatus('done')
+          worker.terminate()
+          workerRef.current = null
+        }
+      }
+      worker.onerror = () => {
+        worker.terminate()
+        workerRef.current = null
+        runFallback(config)
+      }
+      const request: SimJobRequest = {
+        rows: config.rows,
+        cols: config.cols,
+        playerAId: config.playerAId,
+        playerBId: config.playerBId,
+        games: config.games,
+      }
+      worker.postMessage(request)
+    },
+    [runFallback, stopWorker],
+  )
+
+  return { status, progress, results, run, cancel, reset }
 }
