@@ -1,6 +1,5 @@
 {
   "name": "dots-and-boxes-ai",
-  "private": true,
   "version": "0.1.0",
   "description": "Dots & Boxes rules engine, AI opponents and board component: greedy heuristics, minimax, alpha-beta search, chain control, MCTS and deepening.",
   "keywords": [
