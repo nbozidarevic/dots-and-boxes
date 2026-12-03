@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('a human can start a game and play a line', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByTestId('setup-rows').fill('2')
   await page.getByTestId('setup-cols').fill('2')
   await page.getByTestId('setup-start').click()
@@ -11,7 +11,7 @@ test('a human can start a game and play a line', async ({ page }) => {
 })
 
 test('AI-vs-AI games complete', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByTestId('setup-rows').fill('2')
   await page.getByTestId('setup-cols').fill('2')
   await page.getByTestId('setup-slot-a').selectOption('greedy')
@@ -21,7 +21,7 @@ test('AI-vs-AI games complete', async ({ page }) => {
 })
 
 test('simulations report results', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('./')
   await page.getByTestId('setup-rows').fill('2')
   await page.getByTestId('setup-cols').fill('2')
   await page.getByTestId('setup-slot-a').selectOption('greedy')

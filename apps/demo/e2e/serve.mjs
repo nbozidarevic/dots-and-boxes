@@ -24,8 +24,8 @@ const server = createServer(async (request, response) => {
       response.writeHead(404).end('not found')
       return
     }
-    const relative = url.pathname.slice(base.length) || '/index.html'
-    const file = join(root, relative === '/' ? '/index.html' : relative)
+    const relative = url.pathname.slice(base.length)
+    const file = join(root, relative === '' || relative === '/' ? '/index.html' : relative)
     if (!file.startsWith(root)) {
       response.writeHead(403).end('forbidden')
       return

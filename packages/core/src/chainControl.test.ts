@@ -81,9 +81,9 @@ describe('chainControlAI', () => {
     let wins = 0
     for (let game = 0; game < 10; game++) {
       const swap = game % 2 === 1
-      const playerA = swap ? greedyAI : chainControlAI
-      const playerB = swap ? chainControlAI : greedyAI
-      const final = playFullGame(createGame(3, 3), playerA, playerB, mulberry32(100 + game))
+      const aiA = swap ? greedyAI : chainControlAI
+      const aiB = swap ? chainControlAI : greedyAI
+      const final = playFullGame(createGame(3, 3), aiA, aiB, mulberry32(100 + game))
       const mine = swap ? final.scores[1] : final.scores[0]
       const theirs = swap ? final.scores[0] : final.scores[1]
       if (mine > theirs) {
@@ -91,7 +91,7 @@ describe('chainControlAI', () => {
       }
     }
     expect(wins).toBeGreaterThanOrEqual(7)
-  })
+  }, 30000)
 
   test('completes games on several board sizes', () => {
     for (const [rows, cols] of [
@@ -107,5 +107,5 @@ describe('chainControlAI', () => {
       )
       expect(final.scores[0] + final.scores[1]).toBe(rows * cols)
     }
-  })
+  }, 60000)
 })

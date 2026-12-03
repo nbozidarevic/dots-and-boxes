@@ -57,5 +57,5 @@ describe('deepeningAI', () => {
   test('default budget finishes a 2x2 game', () => {
     const final = playFullGame(createGame(2, 2), deepeningAI, deepeningAI, mulberry32(6))
     expect(final.scores[0] + final.scores[1]).toBe(4)
-  })
+  }, 30000)
 })

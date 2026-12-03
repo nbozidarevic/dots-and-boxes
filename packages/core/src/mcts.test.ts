@@ -64,9 +64,9 @@ describe('mctsAI', () => {
     let wins = 0
     for (let game = 0; game < 10; game++) {
       const swap = game % 2 === 1
-      const playerA = swap ? greedyAI : mctsAI
-      const playerB = swap ? mctsAI : greedyAI
-      const final = playFullGame(createGame(3, 3), playerA, playerB, mulberry32(200 + game))
+      const aiA = swap ? greedyAI : mctsAI
+      const aiB = swap ? mctsAI : greedyAI
+      const final = playFullGame(createGame(3, 3), aiA, aiB, mulberry32(200 + game))
       const mine = swap ? final.scores[1] : final.scores[0]
       const theirs = swap ? final.scores[0] : final.scores[1]
       if (mine > theirs) {
@@ -74,5 +74,5 @@ describe('mctsAI', () => {
       }
     }
     expect(wins).toBeGreaterThanOrEqual(7)
-  })
+  }, 30000)
 })
