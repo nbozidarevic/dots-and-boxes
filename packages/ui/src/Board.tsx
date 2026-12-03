@@ -1,6 +1,7 @@
 import { getBoxOwner, isLineDrawn } from '@dots-and-boxes/core'
 import type { GameState, Move } from '@dots-and-boxes/core'
 import type { JSX } from 'react'
+import './board.css'
 
 interface BoardProps {
   readonly state: GameState

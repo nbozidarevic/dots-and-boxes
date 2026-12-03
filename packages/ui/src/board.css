@@ -1,0 +1,47 @@
+.board-svg {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  display: block;
+  margin: 0 auto;
+}
+
+.dot {
+  fill: var(--line, #2b3038);
+}
+
+.line-drawn {
+  stroke: var(--line, #2b3038);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.line-idle {
+  stroke: var(--line-idle, #a9b2bf);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.1;
+}
+
+.line-hit {
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+}
+
+.line-idle:has(+ .line-hit:hover) {
+  stroke: var(--line-hover, #9aa3b2);
+  opacity: 1;
+}
+
+.box-open {
+  fill: transparent;
+}
+
+.box-owner-0 {
+  fill: var(--p1-soft, rgba(37, 99, 235, 0.32));
+}
+
+.box-owner-1 {
+  fill: var(--p2-soft, rgba(220, 38, 38, 0.3));
+}

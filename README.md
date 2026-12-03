@@ -98,6 +98,7 @@ Pass a `createSeededRng(seed)` source for fully deterministic games. See
 ```text
 apps/demo      Vite + React demo (English, minimal design, GitHub Pages deploy)
 packages/core  Rules engine, AI opponents, benchmark, 100 tests
+packages/ui    Reusable board component (4 tests)
 ```
 
 Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),
