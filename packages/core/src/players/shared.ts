@@ -1,4 +1,4 @@
-import type { RandomFn } from '../types'
+import type { RandomFn } from '../types.js'
 
 export function pickRandom<T>(items: readonly T[], rng: RandomFn = Math.random): T | null {
   if (items.length === 0) {

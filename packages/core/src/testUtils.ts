@@ -1,5 +1,5 @@
-import { createSeededRng, isGameOver, playMove } from './index'
-import type { GameState, Move, PlayerFn, RandomFn } from './index'
+import { createSeededRng, isGameOver, playMove } from './index.js'
+import type { GameState, Move, PlayerFn, RandomFn } from './index.js'
 
 export function mulberry32(seed: number): RandomFn {
   return createSeededRng(seed)

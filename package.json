@@ -2,6 +2,13 @@
   "name": "dots-and-boxes",
   "private": true,
   "version": "1.0.0",
+  "description": "Dots & Boxes rules engine, AI players and web demo.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nbozidarevic/dots-and-boxes.git"
+  },
+  "homepage": "https://github.com/nbozidarevic/dots-and-boxes#readme",
+  "license": "MIT",
   "type": "module",
   "workspaces": [
     "apps/*",

@@ -1,6 +1,6 @@
-import type { GameState, Move, RandomFn } from '../types'
-import { shuffled } from './shared'
-import { smartGreedyPlayer } from './smartGreedy'
+import type { GameState, Move, RandomFn } from '../types.js'
+import { shuffled } from './shared.js'
+import { smartGreedyPlayer } from './smartGreedy.js'
 
 /**
  * Depth-limited minimax player with chain analysis, ported from the original

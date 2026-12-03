@@ -9,9 +9,9 @@ import {
   mctsPlayer,
   playMove,
   wouldCompleteBox,
-} from './index'
-import type { GameState, Move } from './index'
-import { mulberry32, playFullGame } from './testUtils'
+} from './index.js'
+import type { GameState, Move } from './index.js'
+import { mulberry32, playFullGame } from './testUtils.js'
 
 function expectLegalMove(state: GameState, move: Move | null): Move {
   expect(move).not.toBeNull()

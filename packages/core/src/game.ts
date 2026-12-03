@@ -1,4 +1,4 @@
-import type { BoxPosition, GameState, Move, Player } from './types'
+import type { BoxPosition, GameState, Move, Player } from './types.js'
 
 export class InvalidMoveError extends Error {
   constructor(message: string) {

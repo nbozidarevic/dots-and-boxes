@@ -1,4 +1,4 @@
-import type { GameState, Move, Player, RandomFn } from '../types'
+import type { GameState, Move, Player, RandomFn } from '../types.js'
 import {
   countBoxSides,
   getBoxOwner,
@@ -8,10 +8,10 @@ import {
   isLineDrawn,
   playMove,
   wouldCompleteBox,
-} from '../game'
-import { createSeededRng } from '../rng'
-import { searchBestMove } from './search'
-import { smartGreedyPlayer } from './smartGreedy'
+} from '../game.js'
+import { createSeededRng } from '../rng.js'
+import { searchBestMove } from './search.js'
+import { smartGreedyPlayer } from './smartGreedy.js'
 
 const GIFT_PLAYOUTS = 50
 const EXACT_ENDGAME_LINES = 12

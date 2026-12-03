@@ -2,12 +2,44 @@
   "name": "@dots-and-boxes/core",
   "private": true,
   "version": "0.0.0",
+  "description": "Dots & Boxes rules engine and AI players: greedy heuristics, minimax, alpha-beta search, chain control and MCTS.",
+  "keywords": [
+    "dots-and-boxes",
+    "dots",
+    "boxes",
+    "game",
+    "board-game",
+    "ai",
+    "minimax",
+    "alpha-beta",
+    "mcts"
+  ],
+  "homepage": "https://github.com/nbozidarevic/dots-and-boxes#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nbozidarevic/dots-and-boxes.git"
+  },
+  "license": "MIT",
   "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "development": "./src/index.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --sourcemap --clean && tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "benchmark": "tsx benchmark/run.ts",
@@ -15,6 +47,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vitest": "^5.1.2"

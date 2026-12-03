@@ -1,9 +1,9 @@
-import type { GameState, Move, Player, PlayerFn, RandomFn } from '../types'
-import { getLegalMoves, isGameOver, playMove } from '../game'
-import { greedyPlayer } from './greedy'
-import { searchBestMove } from './search'
-import { pickRandom, shuffled } from './shared'
-import { smartGreedyPlayer } from './smartGreedy'
+import type { GameState, Move, Player, PlayerFn, RandomFn } from '../types.js'
+import { getLegalMoves, isGameOver, playMove } from '../game.js'
+import { greedyPlayer } from './greedy.js'
+import { searchBestMove } from './search.js'
+import { pickRandom, shuffled } from './shared.js'
+import { smartGreedyPlayer } from './smartGreedy.js'
 
 const EXACT_ENDGAME_LINES = 12
 const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000 }

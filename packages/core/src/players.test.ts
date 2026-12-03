@@ -16,9 +16,9 @@ import {
   serializeState,
   smartGreedyPlayer,
   wouldCompleteBox,
-} from './index'
-import type { GameState, Move, PlayerFn } from './index'
-import { mulberry32, playFullGame, totalLines } from './testUtils'
+} from './index.js'
+import type { GameState, Move, PlayerFn } from './index.js'
+import { mulberry32, playFullGame, totalLines } from './testUtils.js'
 
 /** A 2x2 position where box (0, 0) has three sides and nothing else is drawn. */
 function threeSidedPosition(): GameState {

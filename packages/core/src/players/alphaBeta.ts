@@ -1,7 +1,7 @@
-import type { GameState, Move, PlayerFn, RandomFn } from '../types'
-import { searchBestMove } from './search'
-import type { SearchOptions } from './search'
-import { smartGreedyPlayer } from './smartGreedy'
+import type { GameState, Move, PlayerFn, RandomFn } from '../types.js'
+import { searchBestMove } from './search.js'
+import type { SearchOptions } from './search.js'
+import { smartGreedyPlayer } from './smartGreedy.js'
 
 export interface AlphaBetaOptions {
   readonly maxDepth?: number

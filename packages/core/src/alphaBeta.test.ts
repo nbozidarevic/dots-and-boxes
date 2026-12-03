@@ -9,9 +9,9 @@ import {
   playMove,
   searchBestMove,
   searchValue,
-} from './index'
-import type { GameState, Move } from './index'
-import { mulberry32, playFullGame } from './testUtils'
+} from './index.js'
+import type { GameState, Move } from './index.js'
+import { mulberry32, playFullGame } from './testUtils.js'
 
 const EXACT = { maxDepth: 64, maxNodes: 2_000_000 }
 

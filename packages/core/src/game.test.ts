@@ -15,9 +15,9 @@ import {
   randomPlayer,
   serializeState,
   wouldCompleteBox,
-} from './index'
-import type { GameState, Move } from './index'
-import { mulberry32, playFullGame, totalLines } from './testUtils'
+} from './index.js'
+import type { GameState, Move } from './index.js'
+import { mulberry32, playFullGame, totalLines } from './testUtils.js'
 
 describe('createGame', () => {
   test('initializes an empty game', () => {

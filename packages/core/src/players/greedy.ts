@@ -1,7 +1,7 @@
-import type { GameState, Move, RandomFn } from '../types'
-import { getCompletingMoves } from '../game'
-import { randomPlayer } from './random'
-import { pickRandom } from './shared'
+import type { GameState, Move, RandomFn } from '../types.js'
+import { getCompletingMoves } from '../game.js'
+import { randomPlayer } from './random.js'
+import { pickRandom } from './shared.js'
 
 export function greedyPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
   const completing = getCompletingMoves(state)

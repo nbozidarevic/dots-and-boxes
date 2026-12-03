@@ -5,4 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: '/dots-and-boxes/',
   plugins: [react()],
+  resolve: {
+    // Use the core workspace sources directly; published consumers get dist.
+    conditions: ['development'],
+  },
 })

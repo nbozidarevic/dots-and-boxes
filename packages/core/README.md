@@ -1,0 +1,91 @@
+# dots-and-boxes core
+
+Framework-free TypeScript engine for [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes):
+immutable game states plus seven AI players, from random taps to chain control.
+Zero dependencies. Ships ESM, CJS and TypeScript declarations.
+
+This package lives in the [dots-and-boxes monorepo](https://github.com/nbozidarevic/dots-and-boxes)
+— see the [live demo](https://nbozidarevic.github.io/dots-and-boxes/) and the
+root README for benchmarks and background.
+
+> **Status:** publish-ready but not yet published; the npm name is still to be
+> decided (the unscoped `dots-and-boxes` is taken by an unrelated package).
+
+## Install
+
+```sh
+npm install @nbozidarevic/dots-and-boxes
+```
+
+## Play a game
+
+```ts
+import {
+  chainControlPlayer,
+  createGame,
+  getWinner,
+  isGameOver,
+  playMove,
+  randomPlayer,
+} from '@nbozidarevic/dots-and-boxes'
+
+let state = createGame(5, 5) // 5x5 boxes
+while (!isGameOver(state)) {
+  const move = (state.currentPlayer === 0 ? chainControlPlayer : randomPlayer)(state)
+  if (move === null) break
+  state = playMove(state, move)
+}
+console.log('winner:', getWinner(state)) // 0 | 1 | 'tie' | null (ongoing)
+```
+
+## API
+
+States are immutable: every function takes a `GameState` and move application
+returns a new one, so positions are trivially replayable and React-friendly.
+
+### Games
+
+| Function                                                          | Purpose                                                                                              |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `createGame(rows, cols)`                                          | Fresh state; player 0 to move. Throws `RangeError` on bad sizes.                                     |
+| `playMove(state, move)`                                           | New state with the line drawn; extra turn on completion. Throws `InvalidMoveError` on illegal moves. |
+| `getLegalMoves(state)`                                            | All undrawn lines in canonical form.                                                                 |
+| `getCompletingMoves(state)` / `wouldCompleteBox(state, move)`     | Takeable-box queries.                                                                                |
+| `isLineDrawn`, `countBoxSides`, `getBoxOwner`, `getAdjacentBoxes` | Board inspection.                                                                                    |
+| `isGameOver(state)` / `getWinner(state)`                          | Completion and outcome (`0 \| 1 \| 'tie' \| null`).                                                  |
+| `serializeState` / `deserializeState`                             | JSON round-trip through the move log.                                                                |
+
+A `Move` is `{ row, col, direction }` with `direction` in
+`'up' | 'right' | 'down' | 'left'`; any spelling of a line is accepted and
+normalized, so `{ row: 0, col: 0, direction: 'down' }` and
+`{ row: 1, col: 0, direction: 'up' }` are the same line.
+
+### Players
+
+Every player is a `PlayerFn`: `(state, rng?) => Move | null` (`null` only when
+the game is over). Use `players` / `getPlayer(id)` for the registry with names
+and descriptions, or import players directly:
+
+| Export                                                                  | Id              | Notes                                           |
+| ----------------------------------------------------------------------- | --------------- | ----------------------------------------------- |
+| `randomPlayer`                                                          | `random`        | Uniform baseline.                               |
+| `greedyPlayer`                                                          | `greedy`        | Takes boxes, else random.                       |
+| `smartGreedyPlayer`                                                     | `smart-greedy`  | Takes boxes, avoids handing any over.           |
+| `minimaxPlayer`                                                         | `minimax`       | Chain analysis, depth-limited search.           |
+| `alphaBetaPlayer` / `createAlphaBetaPlayer({ maxDepth, maxNodes })`     | `alpha-beta`    | Alpha-beta + transposition table.               |
+| `chainControlPlayer`                                                    | `chain-control` | Search, exact small endgames, loony sacrifices. |
+| `mctsPlayer` / `createMctsPlayer({ iterations, exploration, playout })` | `mcts`          | UCT search, heuristic playouts, exact endgames. |
+
+Advanced use: `searchBestMove` / `searchValue` expose the alpha-beta solver
+directly (exact game value with generous limits), and `createSeededRng(seed)`
+makes any player deterministic.
+
+## Develop
+
+From the repo root: `npm run test -w @dots-and-boxes/core` (91 tests),
+`npm run test:coverage -w @dots-and-boxes/core`,
+`npm run benchmark -w @dots-and-boxes/core`.
+
+## License
+
+MIT.

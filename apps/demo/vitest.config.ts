@@ -3,6 +3,9 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    conditions: ['development'],
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],

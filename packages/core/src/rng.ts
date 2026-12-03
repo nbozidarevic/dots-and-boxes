@@ -1,4 +1,4 @@
-import type { RandomFn } from './types'
+import type { RandomFn } from './types.js'
 
 /**
  * Deterministic random source (mulberry32). Pass the result as `rng` to any

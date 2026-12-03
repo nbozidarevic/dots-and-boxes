@@ -1,11 +1,11 @@
-import type { PlayerFn } from '../types'
-import { alphaBetaPlayer } from './alphaBeta'
-import { chainControlPlayer } from './chainControl'
-import { greedyPlayer } from './greedy'
-import { mctsPlayer } from './mcts'
-import { minimaxPlayer } from './minimax'
-import { randomPlayer } from './random'
-import { smartGreedyPlayer } from './smartGreedy'
+import type { PlayerFn } from '../types.js'
+import { alphaBetaPlayer } from './alphaBeta.js'
+import { chainControlPlayer } from './chainControl.js'
+import { greedyPlayer } from './greedy.js'
+import { mctsPlayer } from './mcts.js'
+import { minimaxPlayer } from './minimax.js'
+import { randomPlayer } from './random.js'
+import { smartGreedyPlayer } from './smartGreedy.js'
 
 export interface PlayerInfo {
   readonly id: string

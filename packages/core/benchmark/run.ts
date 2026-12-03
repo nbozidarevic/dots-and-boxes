@@ -1,5 +1,5 @@
-import { createGame, createSeededRng, isGameOver, playMove, players } from '../src/index'
-import type { PlayerFn } from '../src/index'
+import { createGame, createSeededRng, isGameOver, playMove, players } from '../src/index.js'
+import type { PlayerFn } from '../src/index.js'
 
 interface Standing {
   wins: number

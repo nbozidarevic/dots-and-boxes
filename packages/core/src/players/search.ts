@@ -1,4 +1,4 @@
-import type { GameState, Move, Player } from '../types'
+import type { GameState, Move, Player } from '../types.js'
 import {
   countBoxSides,
   getAdjacentBoxes,
@@ -6,7 +6,7 @@ import {
   isGameOver,
   playMove,
   wouldCompleteBox,
-} from '../game'
+} from '../game.js'
 
 export interface SearchOptions {
   /** Number of quiet (non-completing) plies to search; completing moves are free. */
