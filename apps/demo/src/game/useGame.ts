@@ -93,24 +93,28 @@ export function useGame(config: GameConfig, aiDelayMs = 0, initialMoves: readonl
       if (seq !== seqRef.current) {
         return
       }
-      if (workerRef.current === null) {
-        workerRef.current = new Worker(new URL('./aiWorker.ts', import.meta.url), {
-          type: 'module',
-        })
-      }
-      const worker = workerRef.current
-      worker.onmessage = (event: MessageEvent<AiWorkerMessage>) => {
-        const message = event.data
-        if (message.kind === 'move') {
-          applyMove(message.move)
-        } else {
+      try {
+        if (workerRef.current === null) {
+          workerRef.current = new Worker(new URL('./aiWorker.ts', import.meta.url), {
+            type: 'module',
+          })
+        }
+        const worker = workerRef.current
+        worker.onmessage = (event: MessageEvent<AiWorkerMessage>) => {
+          const message = event.data
+          if (message.kind === 'move') {
+            applyMove(message.move)
+          } else {
+            applyMove(ai.play(head))
+          }
+        }
+        worker.onerror = () => {
           applyMove(ai.play(head))
         }
-      }
-      worker.onerror = () => {
+        worker.postMessage({ state: serializeState(head), playerId })
+      } catch {
         applyMove(ai.play(head))
       }
-      worker.postMessage({ state: serializeState(head), playerId })
     }, aiDelayMs)
     return () => clearTimeout(timer)
   }, [head, viewIndex, history.length, config, thinking, aiDelayMs])

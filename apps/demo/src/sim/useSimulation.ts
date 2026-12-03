@@ -112,7 +112,13 @@ export function useSimulation() {
         runFallback(config)
         return
       }
-      const worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' })
+      let worker: Worker
+      try {
+        worker = new Worker(new URL('./simWorker.ts', import.meta.url), { type: 'module' })
+      } catch {
+        runFallback(config)
+        return
+      }
       workerRef.current = worker
       worker.onmessage = (event: MessageEvent<SimJobMessage>) => {
         const message = event.data
