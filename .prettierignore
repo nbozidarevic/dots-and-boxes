@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+package-lock.json
+# Legacy pre-modernization sources, removed once ported (step 2).
+src/
+# Rewritten in step 6; excluded until then.
+README.md
