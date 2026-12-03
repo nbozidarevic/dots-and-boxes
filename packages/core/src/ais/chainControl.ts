@@ -16,7 +16,7 @@ import { smartGreedyAI } from './smartGreedy.js'
 
 const GIFT_PLAYOUTS = 50
 const EXACT_ENDGAME_LINES = 12
-const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000 }
+const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000, maxMs: 5_000 }
 const SEARCH_BUDGET = { maxDepth: 6, maxNodes: 50_000 }
 
 interface TakeSequence {

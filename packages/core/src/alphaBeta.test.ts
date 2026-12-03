@@ -49,6 +49,25 @@ describe('searchValue', () => {
   test('a depth-zero horizon scores quiet positions at zero', () => {
     expect(searchValue(createGame(3, 3), { maxDepth: 0, maxNodes: 100_000 })).toBe(0)
   })
+
+  test('reports completion when the budget never binds', () => {
+    const result = searchBestMove(createGame(2, 2), EXACT)
+    expect(result).not.toBeNull()
+    expect((result as { completed: boolean }).completed).toBe(true)
+  })
+
+  test('a zero node budget returns null', () => {
+    expect(searchBestMove(createGame(3, 3), { maxDepth: 6, maxNodes: 0 })).toBeNull()
+  })
+
+  test('an expired time budget never reports completion', () => {
+    const result = searchBestMove(createGame(3, 3), {
+      maxDepth: 6,
+      maxNodes: 1_000_000,
+      maxMs: 0,
+    })
+    expect(result === null || result.completed === false).toBe(true)
+  })
 })
 
 describe('alphaBetaAI', () => {

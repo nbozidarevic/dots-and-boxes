@@ -178,7 +178,7 @@ describe('minimaxAI', () => {
 })
 
 describe('AI registry', () => {
-  test('exposes seven documented ais', () => {
+  test('exposes eight documented AIs', () => {
     expect(ais.map((ai) => ai.id)).toEqual([
       'random',
       'greedy',
@@ -187,6 +187,7 @@ describe('AI registry', () => {
       'alpha-beta',
       'chain-control',
       'mcts',
+      'deepening',
     ])
     for (const ai of ais) {
       expect(ai.name.length).toBeGreaterThan(0)
@@ -196,7 +197,7 @@ describe('AI registry', () => {
       expect(ai.difficulty).toBeLessThanOrEqual(5)
       expect(ai.details.length).toBeGreaterThan(ai.description.length)
     }
-    expect(ais.map((ai) => ai.difficulty)).toEqual([1, 2, 3, 4, 5, 5, 4])
+    expect(ais.map((ai) => ai.difficulty)).toEqual([1, 2, 3, 4, 5, 5, 4, 5])
   })
 
   test('looks ais up by id', () => {

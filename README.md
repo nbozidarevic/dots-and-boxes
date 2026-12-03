@@ -3,7 +3,7 @@
 [![CI](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml/badge.svg)](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml)
 
 A [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes) playground: a
-framework-free TypeScript rules engine with seven AIs, plus a minimal
+framework-free TypeScript rules engine with eight AIs, plus a minimal
 web demo. It started as a university project and now lives here as a small,
 well-tested library of game AI techniques.
 
@@ -29,19 +29,21 @@ is forced to open them first).
 | Alpha-Beta         | Game-tree search with alpha-beta pruning, a transposition table and quiescence. |
 | Chain Control      | Search plus endgame control theory: exact small endgames and loony sacrifices.  |
 | Monte Carlo (MCTS) | UCT tree search over heuristic playouts, with exact small endgames.             |
+| Deepening          | Iterative deepening: searches until its second runs out.                        |
 
 Indicative strength on 3×3 (`npm run benchmark -w @dots-and-boxes/core`,
 round-robin, 2 games per pairing):
 
 | AI            | W   | L   | ms/move |
 | ------------- | --- | --- | ------- |
-| chain-control | 10  | 2   | 14.1    |
-| alpha-beta    | 9   | 3   | 13.8    |
-| smart-greedy  | 8   | 4   | 0.0     |
-| mcts          | 8   | 4   | 21.1    |
-| greedy        | 4   | 8   | 0.0     |
-| minimax       | 3   | 9   | 0.0     |
-| random        | 0   | 12  | 0.0     |
+| deepening     | 13  | 1   | 314.7   |
+| chain-control | 10  | 4   | 14.6    |
+| alpha-beta    | 9   | 5   | 14.5    |
+| mcts          | 9   | 5   | 22.1    |
+| smart-greedy  | 8   | 6   | 0.0     |
+| greedy        | 4   | 10  | 0.0     |
+| minimax       | 3   | 11  | 0.0     |
+| random        | 0   | 14  | 0.0     |
 
 ## Quickstart
 
@@ -52,7 +54,7 @@ git clone https://github.com/nbozidarevic/dots-and-boxes.git
 cd dots-and-boxes
 npm install
 npm run dev        # demo at http://localhost:5173
-npm run test       # all unit tests (103 total)
+npm run test       # all unit tests (120 total)
 npm run build      # production demo build
 npm run benchmark -w @dots-and-boxes/core
 ```
@@ -95,7 +97,7 @@ Pass a `createSeededRng(seed)` source for fully deterministic games. See
 
 ```text
 apps/demo      Vite + React demo (English, minimal design, GitHub Pages deploy)
-packages/core  Rules engine, AI opponents, benchmark, 91 tests
+packages/core  Rules engine, AI opponents, benchmark, 100 tests
 ```
 
 Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),

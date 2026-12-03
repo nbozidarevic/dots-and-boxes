@@ -1,6 +1,7 @@
 import type { AI } from '../types.js'
 import { alphaBetaInfo, alphaBetaAI } from './alphaBeta.js'
 import { chainControlInfo, chainControlAI } from './chainControl.js'
+import { deepeningInfo, deepeningAI } from './deepening.js'
 import { greedyInfo, greedyAI } from './greedy.js'
 import { mctsInfo, mctsAI } from './mcts.js'
 import { minimaxInfo, minimaxAI } from './minimax.js'
@@ -25,6 +26,8 @@ export {
   alphaBetaAI,
   chainControlInfo,
   chainControlAI,
+  deepeningInfo,
+  deepeningAI,
   greedyInfo,
   greedyAI,
   mctsInfo,
@@ -45,6 +48,7 @@ export const ais: readonly AIInfo[] = [
   alphaBetaInfo,
   chainControlInfo,
   mctsInfo,
+  deepeningInfo,
 ]
 
 export function getAI(id: string): AIInfo | null {

@@ -13,12 +13,16 @@ export interface SearchOptions {
   readonly maxDepth: number
   /** Hard cap on searched nodes; the best move found so far is kept. */
   readonly maxNodes: number
+  /** Wall-clock budget in milliseconds; when it binds, the best move so far is kept. */
+  readonly maxMs?: number
 }
 
 export interface ScoredMove {
   readonly move: Move
   /** Eventual score differential for the player to move, as far as the search sees. */
   readonly value: number
+  /** False when a node or time budget stopped the search early. */
+  readonly completed: boolean
 }
 
 type BoundFlag = 'exact' | 'lower' | 'upper'
@@ -79,6 +83,7 @@ export function searchBestMove(state: GameState, options: SearchOptions): Scored
   }
   const rootPlayer: Player = state.currentPlayer
   const table = new Map<string, TableEntry>()
+  const started = performance.now()
   let nodes = 0
   let capped = false
 
@@ -88,6 +93,10 @@ export function searchBestMove(state: GameState, options: SearchOptions): Scored
     }
     nodes += 1
     if (nodes > options.maxNodes) {
+      capped = true
+      return 0
+    }
+    if (options.maxMs !== undefined && performance.now() - started > options.maxMs) {
       capped = true
       return 0
     }
@@ -165,7 +174,7 @@ export function searchBestMove(state: GameState, options: SearchOptions): Scored
   if (bestMove === null) {
     return null
   }
-  return { move: bestMove, value: bestValue }
+  return { move: bestMove, value: bestValue, completed: !capped }
 }
 
 /** The searched game value for the player to move (0 when the game is over). */

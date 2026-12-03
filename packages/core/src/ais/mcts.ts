@@ -7,7 +7,7 @@ import { pickRandom, shuffled } from './shared.js'
 import { smartGreedyAI } from './smartGreedy.js'
 
 const EXACT_ENDGAME_LINES = 12
-const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000 }
+const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000, maxMs: 5_000 }
 
 export type MctsPlayout = 'random' | 'greedy' | 'smart'
 
