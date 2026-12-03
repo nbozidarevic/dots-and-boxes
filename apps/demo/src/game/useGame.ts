@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { createGame, getPlayer, isGameOver, playMove } from '@dots-and-boxes/core'
+import { createGame, getAI, isGameOver, playMove } from '@dots-and-boxes/core'
 import type { GameState, Move } from '@dots-and-boxes/core'
 import type { GameConfig, Slot } from './types'
 
@@ -13,7 +13,7 @@ export function slotName(slot: Slot, humanLabel: string): string {
   if (slot.kind === 'human') {
     return humanLabel
   }
-  return getPlayer(slot.playerId)?.name ?? slot.playerId
+  return getAI(slot.playerId)?.name ?? slot.playerId
 }
 
 function slotFor(state: GameState, config: GameConfig): Slot {
@@ -31,8 +31,8 @@ export function useGame(config: GameConfig, aiDelayMs = 0) {
       return
     }
     const slot = slotFor(state, config)
-    const player = slot.kind === 'ai' ? getPlayer(slot.playerId) : null
-    if (player === null) {
+    const ai = slot.kind === 'ai' ? getAI(slot.playerId) : null
+    if (ai === null) {
       return
     }
     const timer = setTimeout(() => {
@@ -40,7 +40,7 @@ export function useGame(config: GameConfig, aiDelayMs = 0) {
         if (isGameOver(prev)) {
           return prev
         }
-        const move = player.play(prev)
+        const move = ai.play(prev)
         return move === null ? prev : playMove(prev, move)
       })
     }, aiDelayMs)

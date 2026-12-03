@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  alphaBetaPlayer,
-  createAlphaBetaPlayer,
+  alphaBetaAI,
+  createAlphaBetaAI,
   createGame,
   getLegalMoves,
   isGameOver,
@@ -33,7 +33,7 @@ describe('searchValue', () => {
   })
 
   test('values a finished game at zero', () => {
-    const final = playFullGame(createGame(1, 1), alphaBetaPlayer, alphaBetaPlayer, mulberry32(1))
+    const final = playFullGame(createGame(1, 1), alphaBetaAI, alphaBetaAI, mulberry32(1))
     expect(isGameOver(final)).toBe(true)
     expect(searchValue(final, EXACT)).toBe(0)
   })
@@ -51,9 +51,9 @@ describe('searchValue', () => {
   })
 })
 
-describe('alphaBetaPlayer', () => {
+describe('alphaBetaAI', () => {
   test('plays optimally on a fresh 2x2 board with exact settings', () => {
-    const exact = createAlphaBetaPlayer({ maxDepth: 64, maxNodes: 2_000_000 })
+    const exact = createAlphaBetaAI({ maxDepth: 64, maxNodes: 2_000_000 })
     const state = createGame(2, 2)
     const move = expectLegalMove(state, exact(state))
     const next = playMove(state, move)
@@ -63,19 +63,19 @@ describe('alphaBetaPlayer', () => {
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(2, 2), alphaBetaPlayer, alphaBetaPlayer, mulberry32(2))
+    const final = playFullGame(createGame(2, 2), alphaBetaAI, alphaBetaAI, mulberry32(2))
     expect(isGameOver(final)).toBe(true)
     expect(final.scores[0] + final.scores[1]).toBe(4)
-    expect(alphaBetaPlayer(final)).toBeNull()
+    expect(alphaBetaAI(final)).toBeNull()
   })
 
   test('is deterministic', () => {
     const state = createGame(3, 3)
-    expect(alphaBetaPlayer(state, mulberry32(3))).toEqual(alphaBetaPlayer(state, mulberry32(3)))
+    expect(alphaBetaAI(state, mulberry32(3))).toEqual(alphaBetaAI(state, mulberry32(3)))
   })
 
   test('still moves when the node budget is exhausted immediately', () => {
-    const tiny = createAlphaBetaPlayer({ maxDepth: 10, maxNodes: 1 })
+    const tiny = createAlphaBetaAI({ maxDepth: 10, maxNodes: 1 })
     expectLegalMove(createGame(3, 3), tiny(createGame(3, 3)))
   })
 
@@ -84,6 +84,6 @@ describe('alphaBetaPlayer', () => {
     state = playMove(state, { row: 0, col: 0, direction: 'up' })
     state = playMove(state, { row: 0, col: 0, direction: 'left' })
     state = playMove(state, { row: 1, col: 0, direction: 'up' })
-    expect(alphaBetaPlayer(state)).toEqual({ row: 0, col: 1, direction: 'left' })
+    expect(alphaBetaAI(state)).toEqual({ row: 0, col: 1, direction: 'left' })
   })
 })

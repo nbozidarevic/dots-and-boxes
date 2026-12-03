@@ -1,18 +1,18 @@
 import type { GameState, Move, RandomFn } from '../types.js'
 import { getCompletingMoves } from '../game.js'
-import type { PlayerInfo } from './index.js'
-import { randomPlayer } from './random.js'
+import type { AIInfo } from './index.js'
+import { randomAI } from './random.js'
 import { pickRandom } from './shared.js'
 
-export function greedyPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
+export function greedyAI(state: GameState, rng: RandomFn = Math.random): Move | null {
   const completing = getCompletingMoves(state)
   if (completing.length > 0) {
-    return pickRandom(completing, rng) ?? randomPlayer(state, rng)
+    return pickRandom(completing, rng) ?? randomAI(state, rng)
   }
-  return randomPlayer(state, rng)
+  return randomAI(state, rng)
 }
 
-export const greedyInfo: PlayerInfo = {
+export const greedyInfo: AIInfo = {
   id: 'greedy',
   name: 'Greedy',
   description:
@@ -22,5 +22,5 @@ export const greedyInfo: PlayerInfo = {
     'Greedy scans the board for lines that complete a box and takes one at random when any exist. ' +
     'When nothing completes, it plays a uniformly random line with no regard for the consequences, ' +
     'so it routinely draws the third side of a box and hands the box to its opponent on the next move.',
-  play: greedyPlayer,
+  play: greedyAI,
 }

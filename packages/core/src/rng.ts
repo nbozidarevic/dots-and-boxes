@@ -1,8 +1,8 @@
 import type { RandomFn } from './types.js'
 
 /**
- * Deterministic random source (mulberry32). Pass the result as `rng` to any
- * player for reproducible games, simulations and tests.
+ * Deterministic random source (mulberry32). Pass the result as `rng` to any AI
+ * for reproducible games, simulations and tests.
  */
 export function createSeededRng(seed: number): RandomFn {
   let a = seed

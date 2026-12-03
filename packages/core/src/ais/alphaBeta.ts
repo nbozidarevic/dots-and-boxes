@@ -1,8 +1,8 @@
-import type { GameState, Move, PlayerFn, RandomFn } from '../types.js'
-import type { PlayerInfo } from './index.js'
+import type { GameState, Move, AI, RandomFn } from '../types.js'
+import type { AIInfo } from './index.js'
 import { searchBestMove } from './search.js'
 import type { SearchOptions } from './search.js'
-import { smartGreedyPlayer } from './smartGreedy.js'
+import { smartGreedyAI } from './smartGreedy.js'
 
 export interface AlphaBetaOptions {
   readonly maxDepth?: number
@@ -11,18 +11,18 @@ export interface AlphaBetaOptions {
 
 const DEFAULTS: SearchOptions = { maxDepth: 6, maxNodes: 50_000 }
 
-export function createAlphaBetaPlayer(options: AlphaBetaOptions = {}): PlayerFn {
+export function createAlphaBetaAI(options: AlphaBetaOptions = {}): AI {
   const searchOptions: SearchOptions = {
     maxDepth: options.maxDepth ?? DEFAULTS.maxDepth,
     maxNodes: options.maxNodes ?? DEFAULTS.maxNodes,
   }
   return (state: GameState, rng: RandomFn = Math.random): Move | null =>
-    searchBestMove(state, searchOptions)?.move ?? smartGreedyPlayer(state, rng)
+    searchBestMove(state, searchOptions)?.move ?? smartGreedyAI(state, rng)
 }
 
-export const alphaBetaPlayer: PlayerFn = createAlphaBetaPlayer()
+export const alphaBetaAI: AI = createAlphaBetaAI()
 
-export const alphaBetaInfo: PlayerInfo = {
+export const alphaBetaInfo: AIInfo = {
   id: 'alpha-beta',
   name: 'Alpha-Beta',
   description:
@@ -33,5 +33,5 @@ export const alphaBetaInfo: PlayerInfo = {
     'so forced capture sequences resolve exactly) with a 50,000-node budget. Alpha-beta pruning plus a ' +
     'transposition table cut the search down, and completing moves are tried first for early cutoffs. ' +
     'Positions past the horizon score zero, so it plays quiet moves by search order there.',
-  play: alphaBetaPlayer,
+  play: alphaBetaAI,
 }

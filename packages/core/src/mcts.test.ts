@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'vitest'
 import {
   createGame,
-  createMctsPlayer,
+  createMctsAI,
   getLegalMoves,
-  greedyPlayer,
+  greedyAI,
   isGameOver,
   isLineDrawn,
-  mctsPlayer,
+  mctsAI,
   playMove,
   wouldCompleteBox,
 } from './index.js'
@@ -21,21 +21,21 @@ function expectLegalMove(state: GameState, move: Move | null): Move {
   return decided
 }
 
-describe('mctsPlayer', () => {
+describe('mctsAI', () => {
   test('returns a legal move', () => {
     const state = createGame(3, 3)
-    expectLegalMove(state, mctsPlayer(state, mulberry32(1)))
+    expectLegalMove(state, mctsAI(state, mulberry32(1)))
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(2, 2), mctsPlayer, greedyPlayer, mulberry32(2))
+    const final = playFullGame(createGame(2, 2), mctsAI, greedyAI, mulberry32(2))
     expect(isGameOver(final)).toBe(true)
-    expect(mctsPlayer(final)).toBeNull()
+    expect(mctsAI(final)).toBeNull()
   })
 
   test('is deterministic for a fixed seed', () => {
     const state = createGame(3, 3)
-    expect(mctsPlayer(state, mulberry32(3))).toEqual(mctsPlayer(state, mulberry32(3)))
+    expect(mctsAI(state, mulberry32(3))).toEqual(mctsAI(state, mulberry32(3)))
   })
 
   test('takes an obvious box', () => {
@@ -43,20 +43,20 @@ describe('mctsPlayer', () => {
     state = playMove(state, { row: 0, col: 0, direction: 'up' })
     state = playMove(state, { row: 0, col: 0, direction: 'left' })
     state = playMove(state, { row: 1, col: 0, direction: 'up' })
-    const move = expectLegalMove(state, mctsPlayer(state, mulberry32(4)))
+    const move = expectLegalMove(state, mctsAI(state, mulberry32(4)))
     expect(wouldCompleteBox(state, move)).toBe(true)
   })
 
   test('custom factories stay legal', () => {
     const state = createGame(3, 3)
-    expectLegalMove(state, createMctsPlayer({ iterations: 10 })(state, mulberry32(5)))
+    expectLegalMove(state, createMctsAI({ iterations: 10 })(state, mulberry32(5)))
     expectLegalMove(
       state,
-      createMctsPlayer({ iterations: 50, playout: 'random' })(state, mulberry32(6)),
+      createMctsAI({ iterations: 50, playout: 'random' })(state, mulberry32(6)),
     )
     expectLegalMove(
       state,
-      createMctsPlayer({ iterations: 50, playout: 'greedy', exploration: 1 })(state, mulberry32(7)),
+      createMctsAI({ iterations: 50, playout: 'greedy', exploration: 1 })(state, mulberry32(7)),
     )
   })
 
@@ -64,8 +64,8 @@ describe('mctsPlayer', () => {
     let wins = 0
     for (let game = 0; game < 10; game++) {
       const swap = game % 2 === 1
-      const playerA = swap ? greedyPlayer : mctsPlayer
-      const playerB = swap ? mctsPlayer : greedyPlayer
+      const playerA = swap ? greedyAI : mctsAI
+      const playerB = swap ? mctsAI : greedyAI
       const final = playFullGame(createGame(3, 3), playerA, playerB, mulberry32(200 + game))
       const mine = swap ? final.scores[1] : final.scores[0]
       const theirs = swap ? final.scores[0] : final.scores[1]

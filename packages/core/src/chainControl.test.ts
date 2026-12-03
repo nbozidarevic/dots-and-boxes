@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import {
-  chainControlPlayer,
+  chainControlAI,
   createGame,
   createSeededRng,
   getCompletingMoves,
   getLegalMoves,
-  greedyPlayer,
+  greedyAI,
   isGameOver,
   isLineDrawn,
   playMove,
@@ -22,23 +22,21 @@ function expectLegalMove(state: GameState, move: Move | null): Move {
   return decided
 }
 
-describe('chainControlPlayer', () => {
+describe('chainControlAI', () => {
   test('returns a legal move', () => {
     const state = createGame(3, 3)
-    expectLegalMove(state, chainControlPlayer(state, mulberry32(1)))
+    expectLegalMove(state, chainControlAI(state, mulberry32(1)))
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(2, 2), chainControlPlayer, greedyPlayer, mulberry32(2))
+    const final = playFullGame(createGame(2, 2), chainControlAI, greedyAI, mulberry32(2))
     expect(isGameOver(final)).toBe(true)
-    expect(chainControlPlayer(final)).toBeNull()
+    expect(chainControlAI(final)).toBeNull()
   })
 
   test('is deterministic for a fixed seed', () => {
     const state = createGame(3, 3)
-    expect(chainControlPlayer(state, mulberry32(3))).toEqual(
-      chainControlPlayer(state, mulberry32(3)),
-    )
+    expect(chainControlAI(state, mulberry32(3))).toEqual(chainControlAI(state, mulberry32(3)))
   })
 
   test('takes an obvious box', () => {
@@ -46,7 +44,7 @@ describe('chainControlPlayer', () => {
     state = playMove(state, { row: 0, col: 0, direction: 'up' })
     state = playMove(state, { row: 0, col: 0, direction: 'left' })
     state = playMove(state, { row: 1, col: 0, direction: 'up' })
-    const move = expectLegalMove(state, chainControlPlayer(state, mulberry32(4)))
+    const move = expectLegalMove(state, chainControlAI(state, mulberry32(4)))
     expect(wouldCompleteBox(state, move)).toBe(true)
   })
 
@@ -74,7 +72,7 @@ describe('chainControlPlayer', () => {
       state = playMove(state, move)
     }
     expect(getCompletingMoves(state).length).toBeGreaterThan(0)
-    const gift = expectLegalMove(state, chainControlPlayer(state, createSeededRng(199)))
+    const gift = expectLegalMove(state, chainControlAI(state, createSeededRng(199)))
     expect(wouldCompleteBox(state, gift)).toBe(false)
     expect(gift).toEqual({ row: 1, col: 1, direction: 'up' })
   })
@@ -83,8 +81,8 @@ describe('chainControlPlayer', () => {
     let wins = 0
     for (let game = 0; game < 10; game++) {
       const swap = game % 2 === 1
-      const playerA = swap ? greedyPlayer : chainControlPlayer
-      const playerB = swap ? chainControlPlayer : greedyPlayer
+      const playerA = swap ? greedyAI : chainControlAI
+      const playerB = swap ? chainControlAI : greedyAI
       const final = playFullGame(createGame(3, 3), playerA, playerB, mulberry32(100 + game))
       const mine = swap ? final.scores[1] : final.scores[0]
       const theirs = swap ? final.scores[0] : final.scores[1]
@@ -103,8 +101,8 @@ describe('chainControlPlayer', () => {
     ]) {
       const final = playFullGame(
         createGame(rows, cols),
-        chainControlPlayer,
-        chainControlPlayer,
+        chainControlAI,
+        chainControlAI,
         mulberry32(rows * 17 + cols),
       )
       expect(final.scores[0] + final.scores[1]).toBe(rows * cols)

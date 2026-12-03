@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
-import { getPlayer } from '@dots-and-boxes/core'
+import { getAI } from '@dots-and-boxes/core'
 
-interface PlayerModalProps {
+interface AIModalProps {
   readonly playerId: string
   readonly onClose: () => void
 }
 
-export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
+export function AIModal({ playerId, onClose }: AIModalProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -17,8 +17,8 @@ export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
 
-  const player = getPlayer(playerId)
-  if (player === null) {
+  const ai = getAI(playerId)
+  if (ai === null) {
     return null
   }
 
@@ -28,14 +28,14 @@ export function PlayerModal({ playerId, onClose }: PlayerModalProps) {
         className="modal"
         role="dialog"
         aria-modal="true"
-        aria-label={`How ${player.name} reasons`}
+        aria-label={`How ${ai.name} reasons`}
         onClick={(event) => event.stopPropagation()}
-        data-testid="player-modal"
+        data-testid="ai-modal"
       >
         <h2>
-          {player.name} <span className="muted">({player.difficulty}/5)</span>
+          {ai.name} <span className="muted">({ai.difficulty}/5)</span>
         </h2>
-        <p>{player.details}</p>
+        <p>{ai.details}</p>
         <div className="controls">
           <button type="button" onClick={onClose} data-testid="modal-close">
             Close

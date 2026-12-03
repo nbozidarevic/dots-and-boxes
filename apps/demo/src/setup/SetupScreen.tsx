@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { getPlayer, players } from '@dots-and-boxes/core'
+import { getAI, ais } from '@dots-and-boxes/core'
 import type { GameConfig, Slot } from '../game/types'
-import { PlayerModal } from './PlayerModal'
+import { AIModal } from './AIModal'
 import { SimulationPanel } from '../sim/SimulationPanel'
 
 interface SetupScreenProps {
@@ -40,7 +40,7 @@ function SlotPicker({
   readonly onChange: (slot: Slot) => void
   readonly onInfo: (playerId: string) => void
 }) {
-  const player = slot.kind === 'ai' ? getPlayer(slot.playerId) : null
+  const ai = slot.kind === 'ai' ? getAI(slot.playerId) : null
   return (
     <div className="slot">
       <label>
@@ -51,7 +51,7 @@ function SlotPicker({
           data-testid={testId}
         >
           <option value="human">Human</option>
-          {players.map((candidate) => (
+          {ais.map((candidate) => (
             <option key={candidate.id} value={candidate.id}>
               {candidate.name} ({candidate.difficulty}/5)
             </option>
@@ -59,16 +59,16 @@ function SlotPicker({
         </select>
       </label>
       <p className="muted">
-        {player === null ? 'A human tapping lines on this board.' : player.description}
+        {ai === null ? 'A human tapping lines on this board.' : ai.description}
       </p>
-      {player !== null && (
+      {ai !== null && (
         <button
           type="button"
           className="info-link"
-          onClick={() => onInfo(player.id)}
+          onClick={() => onInfo(ai.id)}
           data-testid={`${testId}-info`}
         >
-          How {player.name} reasons
+          How {ai.name} reasons
         </button>
       )}
     </div>
@@ -117,14 +117,14 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
           <SlotPicker
             label="Player 1"
             slot={slotA}
-            testId="setup-player-a"
+            testId="setup-slot-a"
             onChange={setSlotA}
             onInfo={setInfoPlayerId}
           />
           <SlotPicker
             label="Player 2"
             slot={slotB}
-            testId="setup-player-b"
+            testId="setup-slot-b"
             onChange={setSlotB}
             onInfo={setInfoPlayerId}
           />
@@ -147,13 +147,13 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
               setSlotB(slotA)
             }}
           >
-            Swap players
+            Swap ais
           </button>
         </div>
       </section>
       <SimulationPanel rows={safeRows} cols={safeCols} slotA={slotA} slotB={slotB} />
       {infoPlayerId !== null && (
-        <PlayerModal playerId={infoPlayerId} onClose={() => setInfoPlayerId(null)} />
+        <AIModal playerId={infoPlayerId} onClose={() => setInfoPlayerId(null)} />
       )}
     </div>
   )

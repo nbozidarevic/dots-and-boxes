@@ -37,4 +37,4 @@ export interface GameState {
 export type RandomFn = () => number
 
 /** A function choosing the next move, or null when the game is over. */
-export type PlayerFn = (state: GameState, rng?: RandomFn) => Move | null
+export type AI = (state: GameState, rng?: RandomFn) => Move | null

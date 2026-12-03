@@ -12,7 +12,7 @@ import {
   isGameOver,
   isLineDrawn,
   playMove,
-  randomPlayer,
+  randomAI,
   serializeState,
   wouldCompleteBox,
 } from './index.js'
@@ -68,7 +68,7 @@ describe('getLegalMoves', () => {
     expect(getLegalMoves(state)).toHaveLength(total)
     const rng = mulberry32(1)
     for (let i = 1; i <= total; i++) {
-      const move = randomPlayer(state, rng)
+      const move = randomAI(state, rng)
       if (move === null) {
         throw new Error('Expected a move')
       }
@@ -242,7 +242,7 @@ describe('claiming boxes and turns', () => {
       const rng = mulberry32(rows * 31 + cols)
       let state = createGame(rows, cols)
       while (!isGameOver(state)) {
-        const move = randomPlayer(state, rng)
+        const move = randomAI(state, rng)
         if (move === null) {
           throw new Error('Expected a move')
         }
@@ -327,7 +327,7 @@ describe('game end and winner', () => {
   test('a split board reports a tie', () => {
     let tie: GameState | null = null
     for (let seed = 1; seed <= 500 && tie === null; seed++) {
-      const final = playFullGame(createGame(2, 2), randomPlayer, randomPlayer, mulberry32(seed))
+      const final = playFullGame(createGame(2, 2), randomAI, randomAI, mulberry32(seed))
       if (final.scores[0] === final.scores[1]) {
         tie = final
       }
@@ -342,7 +342,7 @@ describe('serialization', () => {
     const rng = mulberry32(42)
     let state = createGame(3, 3)
     for (let i = 0; i < 7; i++) {
-      const move = randomPlayer(state, rng)
+      const move = randomAI(state, rng)
       if (move === null) {
         throw new Error('Expected a move')
       }

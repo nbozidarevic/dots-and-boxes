@@ -10,9 +10,9 @@ import {
   wouldCompleteBox,
 } from '../game.js'
 import { createSeededRng } from '../rng.js'
-import type { PlayerInfo } from './index.js'
+import type { AIInfo } from './index.js'
 import { searchBestMove } from './search.js'
-import { smartGreedyPlayer } from './smartGreedy.js'
+import { smartGreedyAI } from './smartGreedy.js'
 
 const GIFT_PLAYOUTS = 50
 const EXACT_ENDGAME_LINES = 12
@@ -143,7 +143,7 @@ function playoutValue(start: GameState, perspective: Player, rng: RandomFn): num
     const playoutRng = createSeededRng(Math.floor(rng() * 2 ** 31))
     let current = start
     while (!isGameOver(current)) {
-      const move = smartGreedyPlayer(current, playoutRng)
+      const move = smartGreedyAI(current, playoutRng)
       if (move === null) {
         break
       }
@@ -154,10 +154,10 @@ function playoutValue(start: GameState, perspective: Player, rng: RandomFn): num
   return total / GIFT_PLAYOUTS
 }
 
-export function chainControlPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
+export function chainControlAI(state: GameState, rng: RandomFn = Math.random): Move | null {
   // Small endgames are solved exactly.
   if (getLegalMoves(state).length <= EXACT_ENDGAME_LINES) {
-    return searchBestMove(state, EXACT_BUDGET)?.move ?? smartGreedyPlayer(state, rng)
+    return searchBestMove(state, EXACT_BUDGET)?.move ?? smartGreedyAI(state, rng)
   }
   // A two-box chain end with more to play for is the classic sacrifice spot:
   // giving away both boxes can win control of everything after.
@@ -179,10 +179,10 @@ export function chainControlPlayer(state: GameState, rng: RandomFn = Math.random
       }
     }
   }
-  return searchBestMove(state, SEARCH_BUDGET)?.move ?? smartGreedyPlayer(state, rng)
+  return searchBestMove(state, SEARCH_BUDGET)?.move ?? smartGreedyAI(state, rng)
 }
 
-export const chainControlInfo: PlayerInfo = {
+export const chainControlInfo: AIInfo = {
   id: 'chain-control',
   name: 'Chain Control',
   description:
@@ -194,5 +194,5 @@ export const chainControlInfo: PlayerInfo = {
     'taking them against the classic loony sacrifice — giving both boxes away so the opponent must move ' +
     'first afterwards — judging the options with 50 smart-greedy playouts each. All other moves come from ' +
     'the same search alpha-beta uses.',
-  play: chainControlPlayer,
+  play: chainControlAI,
 }

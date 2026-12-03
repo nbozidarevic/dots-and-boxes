@@ -1,10 +1,10 @@
 import type { GameState, Move, RandomFn } from '../types.js'
-import type { PlayerInfo } from './index.js'
+import type { AIInfo } from './index.js'
 import { shuffled } from './shared.js'
-import { smartGreedyPlayer } from './smartGreedy.js'
+import { smartGreedyAI } from './smartGreedy.js'
 
 /**
- * Depth-limited minimax player with chain analysis, ported from the original
+ * Depth-limited minimax AI with chain analysis, ported from the original
  * OptimizingGreedy behaviour. It understands sacrifices: sometimes giving the
  * opponent a box now leads to more boxes later.
  */
@@ -337,15 +337,15 @@ function runMinimax(state: GameState, map: MapState, depth: number, rng: RandomF
   if (best !== null) {
     return best
   }
-  return { move: smartGreedyPlayer(state, rng), score: 0 }
+  return { move: smartGreedyAI(state, rng), score: 0 }
 }
 
-export function minimaxPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
+export function minimaxAI(state: GameState, rng: RandomFn = Math.random): Move | null {
   const result = runMinimax(state, buildMap(state), 1, rng)
-  return result.move ?? smartGreedyPlayer(state, rng)
+  return result.move ?? smartGreedyAI(state, rng)
 }
 
-export const minimaxInfo: PlayerInfo = {
+export const minimaxInfo: AIInfo = {
   id: 'minimax',
   name: 'Minimax',
   description:
@@ -356,5 +356,5 @@ export const minimaxInfo: PlayerInfo = {
     'It detects open and closed chains, takes boxes while fresh territory remains, and resolves murky ' +
     'endgames with a depth-limited (5 ply) minimax search that scores multi-box moves at face value. ' +
     'It plays a strong positional game on larger boards but can misjudge small, tactical endgames.',
-  play: minimaxPlayer,
+  play: minimaxAI,
 }

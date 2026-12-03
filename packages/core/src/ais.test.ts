@@ -4,20 +4,20 @@ import {
   createGame,
   deserializeState,
   getLegalMoves,
-  getPlayer,
+  getAI,
   getWinner,
-  greedyPlayer,
+  greedyAI,
   isGameOver,
   isLineDrawn,
-  minimaxPlayer,
+  minimaxAI,
   playMove,
-  players,
-  randomPlayer,
+  ais,
+  randomAI,
   serializeState,
-  smartGreedyPlayer,
+  smartGreedyAI,
   wouldCompleteBox,
 } from './index.js'
-import type { GameState, Move, PlayerFn } from './index.js'
+import type { GameState, Move, AI } from './index.js'
 import { mulberry32, playFullGame, totalLines } from './testUtils.js'
 
 /** A 2x2 position where box (0, 0) has three sides and nothing else is drawn. */
@@ -45,53 +45,53 @@ function expectLegalMove(state: GameState, move: Move | null): Move {
   return decided
 }
 
-describe('randomPlayer', () => {
+describe('randomAI', () => {
   test('returns a legal move', () => {
-    expectLegalMove(createGame(3, 3), randomPlayer(createGame(3, 3), mulberry32(1)))
+    expectLegalMove(createGame(3, 3), randomAI(createGame(3, 3), mulberry32(1)))
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(1, 1), randomPlayer, randomPlayer, mulberry32(1))
+    const final = playFullGame(createGame(1, 1), randomAI, randomAI, mulberry32(1))
     expect(isGameOver(final)).toBe(true)
-    expect(randomPlayer(final)).toBeNull()
+    expect(randomAI(final)).toBeNull()
   })
 
   test('is deterministic for a fixed seed', () => {
     const state = createGame(3, 3)
-    expect(randomPlayer(state, mulberry32(7))).toEqual(randomPlayer(state, mulberry32(7)))
+    expect(randomAI(state, mulberry32(7))).toEqual(randomAI(state, mulberry32(7)))
   })
 })
 
-describe('greedyPlayer', () => {
+describe('greedyAI', () => {
   test('completes a box when it can', () => {
     const state = threeSidedPosition()
-    const move = expectLegalMove(state, greedyPlayer(state, mulberry32(2)))
+    const move = expectLegalMove(state, greedyAI(state, mulberry32(2)))
     expect(wouldCompleteBox(state, move)).toBe(true)
     expect(move).toEqual({ row: 0, col: 1, direction: 'left' })
   })
 
   test('picks a legal move when nothing completes', () => {
     const state = createGame(3, 3)
-    expectLegalMove(state, greedyPlayer(state, mulberry32(3)))
+    expectLegalMove(state, greedyAI(state, mulberry32(3)))
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(2, 2), greedyPlayer, randomPlayer, mulberry32(4))
-    expect(greedyPlayer(final)).toBeNull()
+    const final = playFullGame(createGame(2, 2), greedyAI, randomAI, mulberry32(4))
+    expect(greedyAI(final)).toBeNull()
   })
 })
 
-describe('smartGreedyPlayer', () => {
+describe('smartGreedyAI', () => {
   test('completes a box when it can', () => {
     const state = threeSidedPosition()
-    const move = expectLegalMove(state, smartGreedyPlayer(state, mulberry32(5)))
+    const move = expectLegalMove(state, smartGreedyAI(state, mulberry32(5)))
     expect(wouldCompleteBox(state, move)).toBe(true)
   })
 
   test('never hands over a box while a safe move exists', () => {
     const state = safeChoicePosition()
     for (let seed = 1; seed <= 20; seed++) {
-      const move = expectLegalMove(state, smartGreedyPlayer(state, mulberry32(seed)))
+      const move = expectLegalMove(state, smartGreedyAI(state, mulberry32(seed)))
       const next = playMove(state, move)
       for (let row = 0; row < next.rows; row++) {
         for (let col = 0; col < next.cols; col++) {
@@ -105,23 +105,23 @@ describe('smartGreedyPlayer', () => {
     let state = createGame(1, 1)
     state = playMove(state, { row: 0, col: 0, direction: 'up' })
     state = playMove(state, { row: 0, col: 0, direction: 'left' })
-    expectLegalMove(state, smartGreedyPlayer(state, mulberry32(6)))
+    expectLegalMove(state, smartGreedyAI(state, mulberry32(6)))
   })
 
   test('returns null once the game is over', () => {
-    const final = playFullGame(createGame(2, 2), smartGreedyPlayer, greedyPlayer, mulberry32(7))
-    expect(smartGreedyPlayer(final)).toBeNull()
+    const final = playFullGame(createGame(2, 2), smartGreedyAI, greedyAI, mulberry32(7))
+    expect(smartGreedyAI(final)).toBeNull()
   })
 })
 
-describe('minimaxPlayer', () => {
+describe('minimaxAI', () => {
   test('returns a legal move on a fresh board', () => {
     for (const [rows, cols] of [
       [2, 2],
       [3, 3],
     ]) {
       const state = createGame(rows, cols)
-      expectLegalMove(state, minimaxPlayer(state, mulberry32(8)))
+      expectLegalMove(state, minimaxAI(state, mulberry32(8)))
     }
   })
 
@@ -130,20 +130,20 @@ describe('minimaxPlayer', () => {
     state = playMove(state, { row: 0, col: 0, direction: 'up' })
     state = playMove(state, { row: 0, col: 0, direction: 'left' })
     state = playMove(state, { row: 1, col: 0, direction: 'up' })
-    const move = expectLegalMove(state, minimaxPlayer(state, mulberry32(9)))
+    const move = expectLegalMove(state, minimaxAI(state, mulberry32(9)))
     expect(wouldCompleteBox(state, move)).toBe(true)
   })
 
   test('is deterministic for a fixed seed', () => {
     const state = createGame(3, 3)
-    expect(minimaxPlayer(state, mulberry32(10))).toEqual(minimaxPlayer(state, mulberry32(10)))
+    expect(minimaxAI(state, mulberry32(10))).toEqual(minimaxAI(state, mulberry32(10)))
   })
 
   test('finishes a full game', () => {
-    const final = playFullGame(createGame(2, 2), minimaxPlayer, randomPlayer, mulberry32(11))
+    const final = playFullGame(createGame(2, 2), minimaxAI, randomAI, mulberry32(11))
     expect(isGameOver(final)).toBe(true)
     expect(final.scores[0] + final.scores[1]).toBe(4)
-    expect(minimaxPlayer(final)).toBeNull()
+    expect(minimaxAI(final)).toBeNull()
   })
 
   test('values multi-box moves at face value in the endgame search', () => {
@@ -173,13 +173,13 @@ describe('minimaxPlayer', () => {
     for (const move of prefix) {
       state = playMove(state, move)
     }
-    expect(minimaxPlayer(state, () => 0)).toEqual({ row: 1, col: 2, direction: 'left' })
+    expect(minimaxAI(state, () => 0)).toEqual({ row: 1, col: 2, direction: 'left' })
   })
 })
 
-describe('player registry', () => {
-  test('exposes seven documented players', () => {
-    expect(players.map((player) => player.id)).toEqual([
+describe('AI registry', () => {
+  test('exposes seven documented ais', () => {
+    expect(ais.map((ai) => ai.id)).toEqual([
       'random',
       'greedy',
       'smart-greedy',
@@ -188,44 +188,44 @@ describe('player registry', () => {
       'chain-control',
       'mcts',
     ])
-    for (const player of players) {
-      expect(player.name.length).toBeGreaterThan(0)
-      expect(player.description.length).toBeGreaterThan(0)
-      expect(Number.isInteger(player.difficulty)).toBe(true)
-      expect(player.difficulty).toBeGreaterThanOrEqual(1)
-      expect(player.difficulty).toBeLessThanOrEqual(5)
-      expect(player.details.length).toBeGreaterThan(player.description.length)
+    for (const ai of ais) {
+      expect(ai.name.length).toBeGreaterThan(0)
+      expect(ai.description.length).toBeGreaterThan(0)
+      expect(Number.isInteger(ai.difficulty)).toBe(true)
+      expect(ai.difficulty).toBeGreaterThanOrEqual(1)
+      expect(ai.difficulty).toBeLessThanOrEqual(5)
+      expect(ai.details.length).toBeGreaterThan(ai.description.length)
     }
-    expect(players.map((player) => player.difficulty)).toEqual([1, 2, 3, 4, 5, 5, 4])
+    expect(ais.map((ai) => ai.difficulty)).toEqual([1, 2, 3, 4, 5, 5, 4])
   })
 
-  test('looks players up by id', () => {
-    for (const player of players) {
-      expect(getPlayer(player.id)).toBe(player)
+  test('looks ais up by id', () => {
+    for (const ai of ais) {
+      expect(getAI(ai.id)).toBe(ai)
     }
-    expect(getPlayer('human')).toBeNull()
-    expect(getPlayer('')).toBeNull()
+    expect(getAI('human')).toBeNull()
+    expect(getAI('')).toBeNull()
   })
 
-  test('every registered player returns legal moves or null only at game end', () => {
+  test('every registered AI returns legal moves or null only at game end', () => {
     const state = createGame(2, 2)
-    for (const player of players) {
-      expectLegalMove(state, player.play(state, mulberry32(12)))
+    for (const ai of ais) {
+      expectLegalMove(state, ai.play(state, mulberry32(12)))
     }
-    const final = playFullGame(state, randomPlayer, randomPlayer, mulberry32(13))
-    for (const player of players) {
-      expect(player.play(final)).toBeNull()
+    const final = playFullGame(state, randomAI, randomAI, mulberry32(13))
+    for (const ai of ais) {
+      expect(ai.play(final)).toBeNull()
     }
   })
 })
 
 describe('full-game invariants', () => {
-  const matchups: Array<[string, PlayerFn, PlayerFn]> = [
-    ['random vs random', randomPlayer, randomPlayer],
-    ['greedy vs random', greedyPlayer, randomPlayer],
-    ['smart-greedy vs greedy', smartGreedyPlayer, greedyPlayer],
-    ['smart-greedy vs smart-greedy', smartGreedyPlayer, smartGreedyPlayer],
-    ['minimax vs random', minimaxPlayer, randomPlayer],
+  const matchups: Array<[string, AI, AI]> = [
+    ['random vs random', randomAI, randomAI],
+    ['greedy vs random', greedyAI, randomAI],
+    ['smart-greedy vs greedy', smartGreedyAI, greedyAI],
+    ['smart-greedy vs smart-greedy', smartGreedyAI, smartGreedyAI],
+    ['minimax vs random', minimaxAI, randomAI],
   ]
 
   test.each(matchups)('%s completes legally on 3x3', (_name, playerA, playerB) => {
@@ -245,12 +245,12 @@ describe('full-game invariants', () => {
   })
 
   test('minimax vs minimax completes a 2x2 game', () => {
-    const final = playFullGame(createGame(2, 2), minimaxPlayer, minimaxPlayer, mulberry32(14))
+    const final = playFullGame(createGame(2, 2), minimaxAI, minimaxAI, mulberry32(14))
     expect(final.scores[0] + final.scores[1]).toBe(4)
   })
 
   test('rectangular boards complete under mixed play', () => {
-    const final = playFullGame(createGame(2, 4), smartGreedyPlayer, randomPlayer, mulberry32(15))
+    const final = playFullGame(createGame(2, 4), smartGreedyAI, randomAI, mulberry32(15))
     expect(final.scores[0] + final.scores[1]).toBe(8)
     expect(final.moves).toHaveLength(totalLines(2, 4))
   })

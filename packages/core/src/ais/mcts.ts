@@ -1,10 +1,10 @@
-import type { GameState, Move, Player, PlayerFn, RandomFn } from '../types.js'
+import type { GameState, Move, Player, AI, RandomFn } from '../types.js'
 import { getLegalMoves, isGameOver, playMove } from '../game.js'
-import { greedyPlayer } from './greedy.js'
-import type { PlayerInfo } from './index.js'
+import { greedyAI } from './greedy.js'
+import type { AIInfo } from './index.js'
 import { searchBestMove } from './search.js'
 import { pickRandom, shuffled } from './shared.js'
-import { smartGreedyPlayer } from './smartGreedy.js'
+import { smartGreedyAI } from './smartGreedy.js'
 
 const EXACT_ENDGAME_LINES = 12
 const EXACT_BUDGET = { maxDepth: 64, maxNodes: 1_000_000 }
@@ -45,8 +45,8 @@ function playoutOutcome(
       policy === 'random'
         ? pickRandom(getLegalMoves(current), rng)
         : policy === 'greedy'
-          ? greedyPlayer(current, rng)
-          : smartGreedyPlayer(current, rng)
+          ? greedyAI(current, rng)
+          : smartGreedyAI(current, rng)
     if (move === null) {
       break
     }
@@ -55,7 +55,7 @@ function playoutOutcome(
   return current.scores[root] - current.scores[(1 - root) as Player]
 }
 
-export function createMctsPlayer(options: MctsOptions = {}): PlayerFn {
+export function createMctsAI(options: MctsOptions = {}): AI {
   const iterations = options.iterations ?? 1000
   const exploration = options.exploration ?? Math.SQRT2
   const policy = options.playout ?? 'smart'
@@ -124,9 +124,9 @@ export function createMctsPlayer(options: MctsOptions = {}): PlayerFn {
   }
 }
 
-export const mctsPlayer: PlayerFn = createMctsPlayer()
+export const mctsAI: AI = createMctsAI()
 
-export const mctsInfo: PlayerInfo = {
+export const mctsInfo: AIInfo = {
   id: 'mcts',
   name: 'Monte Carlo Tree Search',
   description:
@@ -137,5 +137,5 @@ export const mctsInfo: PlayerInfo = {
     'balancing moves that simulated well against moves it has barely tried. Each simulation plays out with a ' +
     'smart-greedy policy and the final score difference flows back up the tree. Small endgames with 12 or ' +
     'fewer lines are solved exactly instead of sampled.',
-  play: mctsPlayer,
+  play: mctsAI,
 }

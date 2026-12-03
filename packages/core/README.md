@@ -1,7 +1,7 @@
 # dots-and-boxes core
 
 Framework-free TypeScript engine for [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes):
-immutable game states plus seven AI players, from random taps to chain control.
+immutable game states plus seven AIs, from random taps to chain control.
 Zero dependencies. Ships ESM, CJS and TypeScript declarations.
 
 This package lives in the [dots-and-boxes monorepo](https://github.com/nbozidarevic/dots-and-boxes)
@@ -21,17 +21,17 @@ npm install @nbozidarevic/dots-and-boxes
 
 ```ts
 import {
-  chainControlPlayer,
+  chainControlAI,
   createGame,
   getWinner,
   isGameOver,
   playMove,
-  randomPlayer,
+  randomAI,
 } from '@nbozidarevic/dots-and-boxes'
 
 let state = createGame(5, 5) // 5x5 boxes
 while (!isGameOver(state)) {
-  const move = (state.currentPlayer === 0 ? chainControlPlayer : randomPlayer)(state)
+  const move = (state.currentPlayer === 0 ? chainControlAI : randomAI)(state)
   if (move === null) break
   state = playMove(state, move)
 }
@@ -60,25 +60,25 @@ A `Move` is `{ row, col, direction }` with `direction` in
 normalized, so `{ row: 0, col: 0, direction: 'down' }` and
 `{ row: 1, col: 0, direction: 'up' }` are the same line.
 
-### Players
+### AIs
 
-Every player is a `PlayerFn`: `(state, rng?) => Move | null` (`null` only when
-the game is over). Use `players` / `getPlayer(id)` for the registry with names
-and descriptions, or import players directly:
+Every AI is an `AI`: `(state, rng?) => Move | null` (`null` only when
+the game is over). Use `ais` / `getAI(id)` for the registry with names
+and descriptions, or import AIs directly:
 
-| Export                                                                  | Id              | Notes                                           |
-| ----------------------------------------------------------------------- | --------------- | ----------------------------------------------- |
-| `randomPlayer`                                                          | `random`        | Uniform baseline.                               |
-| `greedyPlayer`                                                          | `greedy`        | Takes boxes, else random.                       |
-| `smartGreedyPlayer`                                                     | `smart-greedy`  | Takes boxes, avoids handing any over.           |
-| `minimaxPlayer`                                                         | `minimax`       | Chain analysis, depth-limited search.           |
-| `alphaBetaPlayer` / `createAlphaBetaPlayer({ maxDepth, maxNodes })`     | `alpha-beta`    | Alpha-beta + transposition table.               |
-| `chainControlPlayer`                                                    | `chain-control` | Search, exact small endgames, loony sacrifices. |
-| `mctsPlayer` / `createMctsPlayer({ iterations, exploration, playout })` | `mcts`          | UCT search, heuristic playouts, exact endgames. |
+| Export                                                          | Id              | Notes                                           |
+| --------------------------------------------------------------- | --------------- | ----------------------------------------------- |
+| `randomAI`                                                      | `random`        | Uniform baseline.                               |
+| `greedyAI`                                                      | `greedy`        | Takes boxes, else random.                       |
+| `smartGreedyAI`                                                 | `smart-greedy`  | Takes boxes, avoids handing any over.           |
+| `minimaxAI`                                                     | `minimax`       | Chain analysis, depth-limited search.           |
+| `alphaBetaAI` / `createAlphaBetaAI({ maxDepth, maxNodes })`     | `alpha-beta`    | Alpha-beta + transposition table.               |
+| `chainControlAI`                                                | `chain-control` | Search, exact small endgames, loony sacrifices. |
+| `mctsAI` / `createMctsAI({ iterations, exploration, playout })` | `mcts`          | UCT search, heuristic playouts, exact endgames. |
 
 Advanced use: `searchBestMove` / `searchValue` expose the alpha-beta solver
 directly (exact game value with generous limits), and `createSeededRng(seed)`
-makes any player deterministic.
+makes any AI deterministic.
 
 ## Develop
 

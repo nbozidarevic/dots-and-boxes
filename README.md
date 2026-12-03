@@ -3,7 +3,7 @@
 [![CI](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml/badge.svg)](https://github.com/nbozidarevic/dots-and-boxes/actions/workflows/ci.yml)
 
 A [Dots & Boxes](https://en.wikipedia.org/wiki/Dots_and_Boxes) playground: a
-framework-free TypeScript rules engine with seven AI players, plus a minimal
+framework-free TypeScript rules engine with seven AIs, plus a minimal
 web demo. It started as a university project and now lives here as a small,
 well-tested library of game AI techniques.
 
@@ -18,9 +18,9 @@ claimed, the most boxes wins. Simple rules, surprisingly deep strategy: the
 endgame revolves around _chains_ (forced capture sequences) and _control_ (who
 is forced to open them first).
 
-## The players
+## The AIs
 
-| Player             | Idea in one line                                                                |
+| AI                 | Idea in one line                                                                |
 | ------------------ | ------------------------------------------------------------------------------- |
 | Random             | Uniformly random legal move. The baseline.                                      |
 | Greedy             | Always completes a box when possible, otherwise random.                         |
@@ -33,7 +33,7 @@ is forced to open them first).
 Indicative strength on 3×3 (`npm run benchmark -w @dots-and-boxes/core`,
 round-robin, 2 games per pairing):
 
-| Player        | W   | L   | ms/move |
+| AI            | W   | L   | ms/move |
 | ------------- | --- | --- | ------- |
 | chain-control | 10  | 2   | 14.1    |
 | alpha-beta    | 9   | 3   | 13.8    |
@@ -64,17 +64,17 @@ The engine has zero dependencies and ships ESM, CJS and TypeScript declarations.
 
 ```ts
 import {
-  chainControlPlayer,
+  chainControlAI,
   createGame,
   getWinner,
   isGameOver,
   playMove,
-  randomPlayer,
+  randomAI,
 } from 'dots-and-boxes'
 
 let state = createGame(5, 5)
 while (!isGameOver(state)) {
-  const move = (state.currentPlayer === 0 ? chainControlPlayer : randomPlayer)(state)
+  const move = (state.currentPlayer === 0 ? chainControlAI : randomAI)(state)
   state = playMove(state, move!)
 }
 console.log('winner:', getWinner(state), 'scores:', state.scores)
@@ -82,10 +82,10 @@ console.log('winner:', getWinner(state), 'scores:', state.scores)
 
 States are immutable snapshots, so every position is trivially replayable,
 serializable (`serializeState` / `deserializeState`) and React-friendly. Custom
-players implement one function type:
+AIs implement one function type:
 
 ```ts
-type PlayerFn = (state: GameState, rng?: () => number) => Move | null
+type AI = (state: GameState, rng?: () => number) => Move | null
 ```
 
 Pass a `createSeededRng(seed)` source for fully deterministic games. See
@@ -95,7 +95,7 @@ Pass a `createSeededRng(seed)` source for fully deterministic games. See
 
 ```text
 apps/demo      Vite + React demo (English, minimal design, GitHub Pages deploy)
-packages/core  Rules engine, AI players, benchmark, 91 tests
+packages/core  Rules engine, AI opponents, benchmark, 91 tests
 ```
 
 Root scripts: `dev`, `build`, `test`, `lint` (oxlint), `format` (prettier),

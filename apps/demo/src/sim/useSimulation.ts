@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createGame, getPlayer, isGameOver, playMove } from '@dots-and-boxes/core'
+import { createGame, getAI, isGameOver, playMove } from '@dots-and-boxes/core'
 
 export interface SimConfig {
   readonly rows: number
@@ -40,9 +40,9 @@ export function useSimulation() {
   }, [])
 
   const run = useCallback((config: SimConfig) => {
-    const playerA = getPlayer(config.playerAId)
-    const playerB = getPlayer(config.playerBId)
-    if (playerA === null || playerB === null) {
+    const aiA = getAI(config.playerAId)
+    const aiB = getAI(config.playerBId)
+    if (aiA === null || aiB === null) {
       return
     }
     cancelRef.current = false
@@ -68,7 +68,7 @@ export function useSimulation() {
         let state = createGame(config.rows, config.cols)
         let guard = 0
         while (!isGameOver(state)) {
-          const move = (state.currentPlayer === 0 ? playerA : playerB).play(state)
+          const move = (state.currentPlayer === 0 ? aiA : aiB).play(state)
           if (move === null) {
             break
           }

@@ -12,7 +12,7 @@ function App() {
     <div className="app">
       <header className="app-header">
         <h1>Dots &amp; Boxes</h1>
-        <p className="muted">Seven AI players, from random taps to chain control.</p>
+        <p className="muted">Seven AIs, from random taps to chain control.</p>
       </header>
       <main>
         {screen.name === 'setup' ? (

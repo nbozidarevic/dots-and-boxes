@@ -1,25 +1,25 @@
 import type { GameState, Move, RandomFn } from '../types.js'
 import { countBoxSides, getAdjacentBoxes, getLegalMoves, wouldCompleteBox } from '../game.js'
-import type { PlayerInfo } from './index.js'
-import { randomPlayer } from './random.js'
+import type { AIInfo } from './index.js'
+import { randomAI } from './random.js'
 import { pickRandom } from './shared.js'
 
-export function smartGreedyPlayer(state: GameState, rng: RandomFn = Math.random): Move | null {
+export function smartGreedyAI(state: GameState, rng: RandomFn = Math.random): Move | null {
   const legal = getLegalMoves(state)
   const completing = legal.filter((move) => wouldCompleteBox(state, move))
   if (completing.length > 0) {
-    return pickRandom(completing, rng) ?? randomPlayer(state, rng)
+    return pickRandom(completing, rng) ?? randomAI(state, rng)
   }
   const safe = legal.filter((move) =>
     getAdjacentBoxes(state, move).every((box) => countBoxSides(state, box.row, box.col) <= 1),
   )
   if (safe.length > 0) {
-    return pickRandom(safe, rng) ?? randomPlayer(state, rng)
+    return pickRandom(safe, rng) ?? randomAI(state, rng)
   }
-  return randomPlayer(state, rng)
+  return randomAI(state, rng)
 }
 
-export const smartGreedyInfo: PlayerInfo = {
+export const smartGreedyInfo: AIInfo = {
   id: 'smart-greedy',
   name: 'Smart Greedy',
   description:
@@ -30,5 +30,5 @@ export const smartGreedyInfo: PlayerInfo = {
     'lines whose neighboring boxes each have at most one side drawn, so the opponent cannot complete ' +
     'a box on the reply. Only when every legal line hands over a box does it fall back to a random move. ' +
     'It never looks ahead, but safe play alone beats most casual opponents.',
-  play: smartGreedyPlayer,
+  play: smartGreedyAI,
 }

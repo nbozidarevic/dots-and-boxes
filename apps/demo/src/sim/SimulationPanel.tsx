@@ -1,4 +1,4 @@
-import { getPlayer } from '@dots-and-boxes/core'
+import { getAI } from '@dots-and-boxes/core'
 import type { Slot } from '../game/types'
 import { useSimulation } from './useSimulation'
 import { useState } from 'react'
@@ -16,8 +16,8 @@ export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelPro
   const [games, setGames] = useState(50)
   const { status, progress, results, run, cancel } = useSimulation()
   const ready = slotA.kind === 'ai' && slotB.kind === 'ai'
-  const nameA = slotA.kind === 'ai' ? (getPlayer(slotA.playerId)?.name ?? slotA.playerId) : 'Human'
-  const nameB = slotB.kind === 'ai' ? (getPlayer(slotB.playerId)?.name ?? slotB.playerId) : 'Human'
+  const nameA = slotA.kind === 'ai' ? (getAI(slotA.playerId)?.name ?? slotA.playerId) : 'Human'
+  const nameB = slotB.kind === 'ai' ? (getAI(slotB.playerId)?.name ?? slotB.playerId) : 'Human'
 
   return (
     <section className="panel" aria-label="Simulation">
@@ -58,7 +58,7 @@ export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelPro
           </button>
         )}
       </div>
-      {!ready && <p className="muted">Pick two AI players above to enable simulation.</p>}
+      {!ready && <p className="muted">Pick two AIs above to enable simulation.</p>}
       {status === 'running' && (
         <p className="muted" data-testid="sim-progress">
           {progress} / {games} games…
@@ -68,7 +68,7 @@ export function SimulationPanel({ rows, cols, slotA, slotB }: SimulationPanelPro
         <table className="results" data-testid="sim-results">
           <thead>
             <tr>
-              <th scope="col">Player</th>
+              <th scope="col">AI</th>
               <th scope="col">Wins</th>
               <th scope="col">Avg score</th>
             </tr>
