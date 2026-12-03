@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { getPlayer, players } from '@dots-and-boxes/core'
 import type { GameConfig, Slot } from '../game/types'
+import { PlayerModal } from './PlayerModal'
 import { SimulationPanel } from '../sim/SimulationPanel'
 
 interface SetupScreenProps {
   readonly onStart: (config: GameConfig) => void
 }
 
-const DEFAULT_ROWS = 4
-const DEFAULT_COLS = 4
+const DEFAULT_ROWS = 8
+const DEFAULT_COLS = 8
 const MAX_SIDE = 10
 
 function clampSide(value: number, fallback: number): number {
@@ -31,16 +32,15 @@ function SlotPicker({
   slot,
   testId,
   onChange,
+  onInfo,
 }: {
   readonly label: string
   readonly slot: Slot
   readonly testId: string
   readonly onChange: (slot: Slot) => void
+  readonly onInfo: (playerId: string) => void
 }) {
-  const description =
-    slot.kind === 'human'
-      ? 'A human tapping lines on this board.'
-      : getPlayer(slot.playerId)?.description
+  const player = slot.kind === 'ai' ? getPlayer(slot.playerId) : null
   return (
     <div className="slot">
       <label>
@@ -51,14 +51,26 @@ function SlotPicker({
           data-testid={testId}
         >
           <option value="human">Human</option>
-          {players.map((player) => (
-            <option key={player.id} value={player.id}>
-              {player.name}
+          {players.map((candidate) => (
+            <option key={candidate.id} value={candidate.id}>
+              {candidate.name} ({candidate.difficulty}/5)
             </option>
           ))}
         </select>
       </label>
-      <p className="muted">{description}</p>
+      <p className="muted">
+        {player === null ? 'A human tapping lines on this board.' : player.description}
+      </p>
+      {player !== null && (
+        <button
+          type="button"
+          className="info-link"
+          onClick={() => onInfo(player.id)}
+          data-testid={`${testId}-info`}
+        >
+          How {player.name} reasons
+        </button>
+      )}
     </div>
   )
 }
@@ -68,6 +80,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
   const [cols, setCols] = useState(DEFAULT_COLS)
   const [slotA, setSlotA] = useState<Slot>({ kind: 'human' })
   const [slotB, setSlotB] = useState<Slot>({ kind: 'ai', playerId: 'smart-greedy' })
+  const [infoPlayerId, setInfoPlayerId] = useState<string | null>(null)
 
   const safeRows = clampSide(rows, DEFAULT_ROWS)
   const safeCols = clampSide(cols, DEFAULT_COLS)
@@ -100,8 +113,20 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
             />
           </label>
         </div>
-        <SlotPicker label="Player 1" slot={slotA} testId="setup-player-a" onChange={setSlotA} />
-        <SlotPicker label="Player 2" slot={slotB} testId="setup-player-b" onChange={setSlotB} />
+        <SlotPicker
+          label="Player 1"
+          slot={slotA}
+          testId="setup-player-a"
+          onChange={setSlotA}
+          onInfo={setInfoPlayerId}
+        />
+        <SlotPicker
+          label="Player 2"
+          slot={slotB}
+          testId="setup-player-b"
+          onChange={setSlotB}
+          onInfo={setInfoPlayerId}
+        />
         <div className="controls">
           <button
             type="button"
@@ -125,6 +150,9 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
         </div>
       </section>
       <SimulationPanel rows={safeRows} cols={safeCols} slotA={slotA} slotB={slotB} />
+      {infoPlayerId !== null && (
+        <PlayerModal playerId={infoPlayerId} onClose={() => setInfoPlayerId(null)} />
+      )}
     </div>
   )
 }

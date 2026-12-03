@@ -191,7 +191,12 @@ describe('player registry', () => {
     for (const player of players) {
       expect(player.name.length).toBeGreaterThan(0)
       expect(player.description.length).toBeGreaterThan(0)
+      expect(Number.isInteger(player.difficulty)).toBe(true)
+      expect(player.difficulty).toBeGreaterThanOrEqual(1)
+      expect(player.difficulty).toBeLessThanOrEqual(5)
+      expect(player.details.length).toBeGreaterThan(player.description.length)
     }
+    expect(players.map((player) => player.difficulty)).toEqual([1, 2, 3, 4, 5, 5, 4])
   })
 
   test('looks players up by id', () => {

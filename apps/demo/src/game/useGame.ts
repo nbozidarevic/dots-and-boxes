@@ -3,7 +3,7 @@ import { createGame, getPlayer, isGameOver, playMove } from '@dots-and-boxes/cor
 import type { GameState, Move } from '@dots-and-boxes/core'
 import type { GameConfig, Slot } from './types'
 
-export const AI_MOVE_DELAY_MS = 400
+export const MAX_AI_DELAY_MS = 2000
 
 export function slotIsHuman(slot: Slot): boolean {
   return slot.kind === 'human'
@@ -20,7 +20,7 @@ function slotFor(state: GameState, config: GameConfig): Slot {
   return state.currentPlayer === 0 ? config.playerA : config.playerB
 }
 
-export function useGame(config: GameConfig) {
+export function useGame(config: GameConfig, aiDelayMs = 0) {
   const [state, setState] = useState<GameState>(() => createGame(config.rows, config.cols))
   const over = isGameOver(state)
   const humanTurn = !over && slotIsHuman(slotFor(state, config))
@@ -43,9 +43,9 @@ export function useGame(config: GameConfig) {
         const move = player.play(prev)
         return move === null ? prev : playMove(prev, move)
       })
-    }, AI_MOVE_DELAY_MS)
+    }, aiDelayMs)
     return () => clearTimeout(timer)
-  }, [state, config, thinking])
+  }, [state, config, thinking, aiDelayMs])
 
   const humanMove = useCallback(
     (move: Move) => {

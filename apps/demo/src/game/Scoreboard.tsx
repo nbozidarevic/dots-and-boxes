@@ -11,12 +11,12 @@ export function Scoreboard({ state, nameA, nameB }: ScoreboardProps) {
   const winner = getWinner(state)
   return (
     <div className="scoreboard">
-      <div className={`score ${state.currentPlayer === 0 ? 'score-turn' : ''}`}>
+      <div className={`score score-left ${state.currentPlayer === 0 ? 'score-turn' : ''}`}>
         <span className="score-name">{nameA}</span>
         <span className="score-value score-a">{state.scores[0]}</span>
       </div>
       <div className="score-separator">:</div>
-      <div className={`score ${state.currentPlayer === 1 ? 'score-turn' : ''}`}>
+      <div className={`score score-right ${state.currentPlayer === 1 ? 'score-turn' : ''}`}>
         <span className="score-value score-b">{state.scores[1]}</span>
         <span className="score-name">{nameB}</span>
       </div>

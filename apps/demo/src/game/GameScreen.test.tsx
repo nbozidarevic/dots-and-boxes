@@ -54,16 +54,36 @@ test('restart resets the board', () => {
   expect(container.querySelectorAll('.line-drawn')).toHaveLength(0)
 })
 
-test('the AI replies after its delay', () => {
+test('the AI replies after the slider delay', () => {
   const { container } = render(<GameScreen config={humanVsRandom} onExit={() => {}} />)
+  fireEvent.change(screen.getByTestId('ai-delay'), { target: { value: '400' } })
   clickLine('line-0-0-up-hit')
   expect(container.querySelectorAll('.line-drawn')).toHaveLength(1)
   expect(screen.getByTestId('status')).toHaveTextContent('is thinking')
   act(() => {
-    vi.advanceTimersByTime(500)
+    vi.advanceTimersByTime(399)
+  })
+  expect(container.querySelectorAll('.line-drawn')).toHaveLength(1)
+  act(() => {
+    vi.advanceTimersByTime(1)
   })
   expect(container.querySelectorAll('.line-drawn')).toHaveLength(2)
   expect(screen.getByTestId('status')).toHaveTextContent('Your move')
+})
+
+test('the AI replies immediately at zero delay', () => {
+  const { container } = render(<GameScreen config={humanVsRandom} onExit={() => {}} />)
+  expect(screen.getByTestId('ai-delay')).toHaveValue('0')
+  clickLine('line-0-0-up-hit')
+  act(() => {
+    vi.advanceTimersByTime(10)
+  })
+  expect(container.querySelectorAll('.line-drawn')).toHaveLength(2)
+})
+
+test('human-only games show no delay slider', () => {
+  render(<GameScreen config={humanVsHuman} onExit={() => {}} />)
+  expect(screen.queryByTestId('ai-delay')).not.toBeInTheDocument()
 })
 
 test('AI-vs-AI games play out on their own', () => {
