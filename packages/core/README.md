@@ -8,7 +8,7 @@ This package lives in the [dots-and-boxes monorepo](https://github.com/nbozidare
 — see the [live demo](https://nbozidarevic.github.io/dots-and-boxes/) and the
 root README for benchmarks and background.
 
-> **Status:** publish-ready; first published version will be `0.1.0`.
+> **Status:** published on npm as `dots-and-boxes-ai`.
 
 ## Install
 
