@@ -2,11 +2,12 @@ name: Publish
 
 # Publishes dots-and-boxes-ai to npm via trusted publishing (OIDC, no tokens).
 # One-time setup on npmjs.com: package Settings -> Trusted Publisher ->
-# this repo + the `publish` workflow. Then cut a GitHub Release whose tag is
-# `v` + the version in packages/core/package.json (e.g. v0.2.0).
+# this repo + the `publish` workflow. Then push a tag `v` + the version in
+# packages/core/package.json (e.g. v0.2.0) to release.
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*'
 
 permissions:
   contents: read
