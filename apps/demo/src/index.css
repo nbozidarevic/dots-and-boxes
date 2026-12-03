@@ -1,16 +1,277 @@
 :root {
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  --bg: #ffffff;
+  --fg: #1a1d23;
+  --muted: #68707d;
+  --border: #e3e6eb;
+  --panel: #f7f8fa;
+  --line: #2b3038;
+  --line-idle: #d4d9e0;
+  --line-hover: #9aa3b2;
+  --p1: #2563eb;
+  --p2: #dc2626;
+  --p1-soft: rgba(37, 99, 235, 0.16);
+  --p2-soft: rgba(220, 38, 38, 0.14);
+  --button-bg: #1a1d23;
+  --button-fg: #ffffff;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101319;
+    --fg: #e8eaf0;
+    --muted: #9aa1ad;
+    --border: #262c36;
+    --panel: #171c25;
+    --line: #e8eaf0;
+    --line-idle: #333b47;
+    --line-hover: #5b6575;
+    --p1: #6ea8ff;
+    --p2: #ff7a7a;
+    --p1-soft: rgba(110, 168, 255, 0.2);
+    --p2-soft: rgba(255, 122, 122, 0.18);
+    --button-bg: #e8eaf0;
+    --button-fg: #101319;
+  }
 }
 
 body {
   margin: 0;
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
+  background: var(--bg);
+  color: var(--fg);
 }
 
-main {
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.app-header p {
+  margin: 0.25rem 0 1.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.app-footer {
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
   text-align: center;
-  padding: 2rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.size-row,
+.sim-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+label {
+  font-size: 0.9rem;
+}
+
+input[type='number'],
+select {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  margin-left: 0.35rem;
+}
+
+input[type='number'] {
+  width: 4rem;
+}
+
+.slot {
+  margin: 0.75rem 0;
+}
+
+.slot p {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+button {
+  font: inherit;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+}
+
+button.ghost {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--border);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.game-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.scoreboard {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 1.25rem;
+  margin-bottom: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  opacity: 0.55;
+}
+
+.score-turn {
+  opacity: 1;
+}
+
+.score-name {
+  font-size: 1rem;
+}
+
+.score-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-a {
+  color: var(--p1);
+}
+
+.score-b {
+  color: var(--p2);
+}
+
+.winner {
+  width: 100%;
+  text-align: center;
+  font-weight: 600;
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
+.board-wrap {
+  width: min(100%, 560px);
+}
+
+.board-svg {
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  display: block;
+  margin: 0 auto;
+}
+
+.dot {
+  fill: var(--line);
+}
+
+.line-drawn {
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.line-idle {
+  stroke: var(--line-idle);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.line-hit {
+  stroke: transparent;
+  stroke-width: 16;
+  cursor: pointer;
+}
+
+.line-idle:has(+ .line-hit:hover) {
+  stroke: var(--line-hover);
+}
+
+.box-open {
+  fill: transparent;
+}
+
+.box-owner-0 {
+  fill: var(--p1-soft);
+}
+
+.box-owner-1 {
+  fill: var(--p2-soft);
+}
+
+.results {
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+.results th,
+.results td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.75rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.results caption {
+  caption-side: bottom;
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
