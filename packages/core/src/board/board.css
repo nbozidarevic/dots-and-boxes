@@ -27,6 +27,7 @@
   stroke: transparent;
   stroke-width: 16;
   cursor: pointer;
+  pointer-events: stroke;
 }
 
 .line-idle:has(+ .line-hit:hover) {
