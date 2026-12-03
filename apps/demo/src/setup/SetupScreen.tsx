@@ -147,7 +147,7 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
               setSlotB(slotA)
             }}
           >
-            Swap ais
+            Swap AIs
           </button>
         </div>
       </section>
