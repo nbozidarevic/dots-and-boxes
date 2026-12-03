@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tooling:
+        patterns:
+          - vite
+          - vitest
+          - typescript
+          - oxlint
+          - prettier
+          - tsup
+          - tsx
+          - playwright
+      react-stack:
+        patterns:
+          - react*
+          - jsdom
+          - '@testing-library/*'
+          - '@vitejs/*'
+          - '@types/react*'
