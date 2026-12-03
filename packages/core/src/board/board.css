@@ -24,10 +24,9 @@
 }
 
 .line-hit {
-  stroke: transparent;
-  stroke-width: 16;
+  fill: transparent;
   cursor: pointer;
-  pointer-events: stroke;
+  pointer-events: all;
 }
 
 .line-idle:has(+ .line-hit:hover) {

@@ -11,6 +11,8 @@ export interface BoardProps {
 const GAP = 40
 const PAD = 18
 const DOT_R = 3.5
+const HIT_WIDTH = 16
+const HIT_PAD = 5
 
 export function Board({ state, interactive, onMove }: BoardProps) {
   const width = state.cols * GAP + PAD * 2
@@ -51,13 +53,20 @@ export function Board({ state, interactive, onMove }: BoardProps) {
       <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} className="line-idle" data-testid={key} />,
     )
     if (interactive) {
+      // Transparent rect hit areas: fill-based hit testing is unambiguous in
+      // every browser, unlike transparent strokes.
+      const vertical = move.direction === 'left'
+      const hx = vertical ? x1 - HIT_WIDTH / 2 : Math.min(x1, x2) - HIT_PAD
+      const hy = vertical ? Math.min(y1, y2) - HIT_PAD : y1 - HIT_WIDTH / 2
+      const hw = vertical ? HIT_WIDTH : Math.abs(x2 - x1) + HIT_PAD * 2
+      const hh = vertical ? Math.abs(y2 - y1) + HIT_PAD * 2 : HIT_WIDTH
       lines.push(
-        <line
+        <rect
           key={`${key}-hit`}
-          x1={x1}
-          y1={y1}
-          x2={x2}
-          y2={y2}
+          x={hx}
+          y={hy}
+          width={hw}
+          height={hh}
           className="line-hit"
           data-testid={`${key}-hit`}
           onClick={() => onMove(move)}
