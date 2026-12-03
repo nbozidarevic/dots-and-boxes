@@ -17,6 +17,32 @@ test('starts a game with the chosen configuration', () => {
   })
 })
 
+test('quick-start presets begin configured games', () => {
+  const onStart = vi.fn()
+  render(<SetupScreen onStart={onStart} />)
+  fireEvent.click(screen.getByTestId('preset-casual'))
+  expect(onStart).toHaveBeenLastCalledWith({
+    rows: 4,
+    cols: 4,
+    playerA: { kind: 'human' },
+    playerB: { kind: 'ai', playerId: 'greedy' },
+  })
+  fireEvent.click(screen.getByTestId('preset-classic'))
+  expect(onStart).toHaveBeenLastCalledWith({
+    rows: 5,
+    cols: 5,
+    playerA: { kind: 'human' },
+    playerB: { kind: 'ai', playerId: 'smart-greedy' },
+  })
+  fireEvent.click(screen.getByTestId('preset-expert'))
+  expect(onStart).toHaveBeenLastCalledWith({
+    rows: 6,
+    cols: 6,
+    playerA: { kind: 'human' },
+    playerB: { kind: 'ai', playerId: 'chain-control' },
+  })
+})
+
 test('AI options show difficulty ratings', () => {
   const onStart = vi.fn()
   render(<SetupScreen onStart={onStart} />)

@@ -75,6 +75,39 @@ function SlotPicker({
   )
 }
 
+const PRESETS: Array<{ id: string; label: string; config: GameConfig }> = [
+  {
+    id: 'casual',
+    label: 'Casual (4×4)',
+    config: {
+      rows: 4,
+      cols: 4,
+      playerA: { kind: 'human' },
+      playerB: { kind: 'ai', playerId: 'greedy' },
+    },
+  },
+  {
+    id: 'classic',
+    label: 'Classic (5×5)',
+    config: {
+      rows: 5,
+      cols: 5,
+      playerA: { kind: 'human' },
+      playerB: { kind: 'ai', playerId: 'smart-greedy' },
+    },
+  },
+  {
+    id: 'expert',
+    label: 'Expert (6×6)',
+    config: {
+      rows: 6,
+      cols: 6,
+      playerA: { kind: 'human' },
+      playerB: { kind: 'ai', playerId: 'chain-control' },
+    },
+  },
+]
+
 export function SetupScreen({ onStart }: SetupScreenProps) {
   const [rows, setRows] = useState(DEFAULT_ROWS)
   const [cols, setCols] = useState(DEFAULT_COLS)
@@ -89,6 +122,20 @@ export function SetupScreen({ onStart }: SetupScreenProps) {
     <div className="setup-screen">
       <section className="panel" aria-label="New game">
         <h2>New game</h2>
+        <div className="controls presets">
+          <span className="muted">Quick start:</span>
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className="ghost"
+              onClick={() => onStart(preset.config)}
+              data-testid={`preset-${preset.id}`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
         <div className="size-row">
           <label>
             Rows{' '}

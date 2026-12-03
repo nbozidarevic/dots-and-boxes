@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createAlphaBetaAI } from 'dots-and-boxes-ai'
 import type { Move } from 'dots-and-boxes-ai'
 import { Board } from 'dots-and-boxes-ai/board'
 import { Scoreboard } from './Scoreboard'
@@ -15,6 +16,7 @@ interface GameScreenProps {
 export function GameScreen({ config, initialMoves = [], onExit }: GameScreenProps) {
   const [aiDelayMs, setAiDelayMs] = useState(250)
   const [copied, setCopied] = useState(false)
+  const [hint, setHint] = useState<Move | null>(null)
   const {
     state,
     over,
@@ -32,6 +34,14 @@ export function GameScreen({ config, initialMoves = [], onExit }: GameScreenProp
   } = useGame(config, aiDelayMs, initialMoves)
   const bothHuman = config.playerA.kind === 'human' && config.playerB.kind === 'human'
   const hasAi = !bothHuman
+
+  useEffect(() => {
+    setHint(null)
+  }, [state])
+
+  const showHint = () => {
+    setHint(createAlphaBetaAI({ maxDepth: 3, maxNodes: 10000 })(state))
+  }
   const nameA = slotName(config.playerA, bothHuman ? 'Player 1' : 'You')
   const nameB = slotName(config.playerB, bothHuman ? 'Player 2' : 'You')
   const browsing = viewIndex !== moveTotal
@@ -55,7 +65,7 @@ export function GameScreen({ config, initialMoves = [], onExit }: GameScreenProp
     <div className="game-screen">
       <Scoreboard state={state} nameA={nameA} nameB={nameB} />
       <div className="board-wrap">
-        <Board state={state} interactive={humanTurn} onMove={humanMove} />
+        <Board state={state} interactive={humanTurn} onMove={humanMove} hint={hint} />
       </div>
       <div className="controls nav-row">
         <button
@@ -118,6 +128,11 @@ export function GameScreen({ config, initialMoves = [], onExit }: GameScreenProp
         <button type="button" onClick={restart}>
           Restart
         </button>
+        {humanTurn && (
+          <button type="button" className="ghost" onClick={showHint} data-testid="hint">
+            Hint
+          </button>
+        )}
         <button type="button" className="ghost" onClick={copyLink} data-testid="copy-link">
           {copied ? 'Copied!' : 'Copy link'}
         </button>

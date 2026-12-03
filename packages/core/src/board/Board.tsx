@@ -1,11 +1,21 @@
-import { getBoxOwner, isLineDrawn } from '../game.js'
+import { getBoxOwner, getLegalMoves, isLineDrawn } from '../game.js'
 import type { GameState, Move } from '../types.js'
-import type { JSX } from 'react'
+import { useState } from 'react'
+import type { JSX, KeyboardEvent } from 'react'
 
 export interface BoardProps {
   readonly state: GameState
   readonly interactive: boolean
   readonly onMove: (move: Move) => void
+  readonly hint?: Move | null
+}
+
+function moveKey(move: Move): string {
+  return `${move.row},${move.col},${move.direction}`
+}
+
+function sameLine(a: Move, b: Move): boolean {
+  return a.row === b.row && a.col === b.col && a.direction === b.direction
 }
 
 const GAP = 40
@@ -14,11 +24,35 @@ const DOT_R = 3.5
 const HIT_WIDTH = 16
 const HIT_PAD = 5
 
-export function Board({ state, interactive, onMove }: BoardProps) {
+export function Board({ state, interactive, onMove, hint = null }: BoardProps) {
+  const [focusKey, setFocusKey] = useState<string | null>(null)
   const width = state.cols * GAP + PAD * 2
   const height = state.rows * GAP + PAD * 2
   const x = (col: number): number => PAD + col * GAP
   const y = (row: number): number => PAD + row * GAP
+
+  const legal = interactive ? getLegalMoves(state) : []
+  const focusIndex = legal.findIndex((move) => moveKey(move) === focusKey)
+  const focused = focusIndex >= 0 ? legal[focusIndex] : null
+
+  const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
+    if (!interactive || legal.length === 0) {
+      return
+    }
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault()
+      const next = focusIndex < 0 ? 0 : (focusIndex + 1) % legal.length
+      setFocusKey(moveKey(legal[next]))
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault()
+      const next =
+        focusIndex < 0 ? legal.length - 1 : (focusIndex + legal.length - 1) % legal.length
+      setFocusKey(moveKey(legal[next]))
+    } else if ((event.key === 'Enter' || event.key === ' ') && focused !== null) {
+      event.preventDefault()
+      onMove(focused)
+    }
+  }
 
   const boxes: JSX.Element[] = []
   for (let row = 0; row < state.rows; row++) {
@@ -49,8 +83,23 @@ export function Board({ state, interactive, onMove }: BoardProps) {
       )
       return
     }
+    const classes = ['line-idle']
+    if (focused !== null && sameLine(focused, move)) {
+      classes.push('line-focused')
+    }
+    if (hint !== null && sameLine(hint, move)) {
+      classes.push('line-hint')
+    }
     lines.push(
-      <line key={key} x1={x1} y1={y1} x2={x2} y2={y2} className="line-idle" data-testid={key} />,
+      <line
+        key={key}
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        className={classes.join(' ')}
+        data-testid={key}
+      />,
     )
     if (interactive) {
       // Transparent rect hit areas: fill-based hit testing is unambiguous in
@@ -105,8 +154,10 @@ export function Board({ state, interactive, onMove }: BoardProps) {
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
-      aria-label="Dots and boxes board"
+      aria-label="Dots and boxes board. Arrow keys choose a line, Enter plays it."
       className="board-svg"
+      tabIndex={interactive ? 0 : undefined}
+      onKeyDown={onKeyDown}
     >
       {boxes}
       {lines}

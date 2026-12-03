@@ -121,6 +121,15 @@ test('undo drops the last move', () => {
   expect(screen.getByTestId('move-counter')).toHaveTextContent('Move 1 of 1')
 })
 
+test('hint highlights a suggested line until the next move', () => {
+  const { container } = render(<GameScreen config={humanVsHuman} onExit={() => {}} />)
+  expect(container.querySelectorAll('.line-hint')).toHaveLength(0)
+  fireEvent.click(screen.getByTestId('hint'))
+  expect(container.querySelectorAll('.line-hint')).toHaveLength(1)
+  clickLine('line-0-0-up-hit')
+  expect(container.querySelectorAll('.line-hint')).toHaveLength(0)
+})
+
 test('copy link writes a shareable URL to the clipboard', async () => {
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(window.navigator, 'clipboard', { value: { writeText }, configurable: true })

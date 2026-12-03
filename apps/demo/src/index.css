@@ -160,6 +160,12 @@ input[type='number'] {
   justify-content: center;
 }
 
+.presets {
+  align-items: center;
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
 button {
   font: inherit;
   background: var(--button-bg);

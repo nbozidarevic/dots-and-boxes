@@ -34,6 +34,19 @@
   opacity: 1;
 }
 
+.line-focused {
+  stroke: var(--p1, #2563eb);
+  stroke-width: 7;
+  opacity: 1;
+}
+
+.line-hint {
+  stroke: var(--p1, #2563eb);
+  stroke-width: 7;
+  stroke-dasharray: 7 4;
+  opacity: 1;
+}
+
 .box-open {
   fill: transparent;
 }
